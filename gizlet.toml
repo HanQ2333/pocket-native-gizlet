@@ -1,0 +1,57 @@
+id = "dev.local.pocket-native"
+name = "Pocket Native Local"
+version = "0.1.0"
+kind = "app"
+category = "app"
+subcategories = ["utility"]
+description = "A local-only Gizlet smoke-test build of Pocket Native 0.7.5 for checking that its game manager opens on RG35XX Plus. No ROMs are included."
+color = "#136a6a"
+license = "GPL-3.0-or-later"
+runtime = 1
+icon = "store/icon.png"
+cover = "store/cover.png"
+screenshots = [
+    "store/screenshots/01-games.png",
+    "store/screenshots/02-add-games.png",
+    "store/screenshots/03-settings.png",
+]
+
+[names]
+zh-CN = "Pocket Native 本地测试版"
+
+[descriptions]
+zh-CN = "Pocket Native 0.7.5 的本地测试包，用于验证游戏管理界面能否在 RG35XX Plus 的 Gizlet OS 上启动；不包含游戏 ROM。"
+
+[about]
+en = "store/about.en.md"
+zh-CN = "store/about.zh-CN.md"
+
+[[controls]]
+button = "dpad"
+action = "Move the selection"
+actions = { zh-CN = "移动选择" }
+
+[[controls]]
+button = "a"
+action = "Open, select, or confirm"
+actions = { zh-CN = "打开、选择或确认" }
+
+[[controls]]
+button = "b"
+action = "Back or quit"
+actions = { zh-CN = "返回或退出" }
+
+[[controls]]
+button = "x"
+action = "Play a game from the manager"
+actions = { zh-CN = "从管理界面启动游戏" }
+
+[[controls]]
+button = "start"
+action = "Add selected games in the Add games view"
+actions = { zh-CN = "在“添加游戏”页确认所选游戏" }
+
+[[packages]]
+target = "aarch64-unknown-linux-gnu"
+tier = "lite"
+entry = "bin/launch"

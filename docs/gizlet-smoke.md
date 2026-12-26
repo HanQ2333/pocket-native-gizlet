@@ -1,0 +1,63 @@
+# Phase-A smoke test
+
+Date: 2026-12-27
+
+## Scope
+
+This verifies that the packaged Gizlet launcher and the rebuilt upstream
+Pocket Native 0.7.5 manager start, draw, change tabs and exit. It does not
+launch a 3DS game, build a game, test sound, or prove the same display path on
+Gizlet OS.
+
+## Host build
+
+- Host: macOS 26.6.2, Apple silicon
+- Rust: 1.101.0, target `aarch64-unknown-linux-gnu`
+- Zig: 0.17.1
+- Source: Pocket Native commit `2799914381a9d576ce30abf5f305778b53e256cb`
+- Package: `dev.local.pocket-native-0.1.0-aarch64-unknown-linux-gnu-lite.gzl`
+
+The rebuilt engine was stripped by Cargo and has `libc.so.6` and
+`libm.so.6` as its only DT_NEEDED libraries. It loads EGL/GLES, GBM and SDL2
+at run time; Gizlet Runtime 1 supplies those.
+
+## Linux VM smoke
+
+The package was copied to a temporary Ubuntu 24.04 arm64 Lima VM, extracted
+with Python's zipfile (the ZIP records 0755 modes for both ELF files), and
+started through its real `bin/launch` entry with:
+
+```text
+GIZLET_APP_DIR=/tmp/pn-app
+GIZLET_SAVE_DIR=/tmp/pn-save
+GIZLET_RUNTIME_1=/tmp/fake-rt
+```
+
+`/tmp/fake-rt/bin/gizlet-run` only ran `unset ZAKURO_KMS; exec "$@"`, because
+the VM has no handheld DRM panel. The VM used Xvfb, Mesa llvmpipe and
+`ZAKURO_PANEL_SHOT` for the offscreen frames. This is an emulation of the
+Gizlet launch environment, not Gizlet OS itself.
+
+The process logged the upstream manager line `0 games, 0 to update, 7.5 GB
+free`. A `python3-evdev` uinput device named `Virtual Gamepad` was used to
+press L1, R1 and B. The log reported:
+
+```text
+INFO pocket_native::input: buttons from Virtual Gamepad, numbered the usual way
+INFO pocket_native::manage: 0 games, 0 to update, 7.5 GB free
+```
+
+The runs exited with status 0 after sending B. The captured 640x480 frames
+are `store/screenshots/01-games.png`, `02-add-games.png` and
+`03-settings.png`. They show the empty library as expected and the unmodified
+English UI. The `/tmp/pn-save` path visible in the Add games screen is the VM
+test's `GIZLET_SAVE_DIR`, not a path used by the real device.
+
+## Still to verify on the RG35XX Plus
+
+1. Install the `.gzl` from GIZLETDATA/apps or with `gizlet install`.
+2. Launch Pocket Native Local from the Gizlet Launcher.
+3. Confirm the screen appears through Gizlet's normal display handoff.
+4. Confirm real D-pad/A/B input moves through the manager and B returns to
+   the Launcher.
+5. Capture the launcher log and any `launch-error.txt` if that fails.

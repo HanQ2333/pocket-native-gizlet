@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root=$(cd "$(dirname "$0")/.." && pwd)
+cd "$root"
+: "${PYTHON:=python3}"
+: "${ZIG:=$(command -v zig || true)}"
+[ -n "$ZIG" ] || { echo 'ZIG is required to build the aarch64 launcher' >&2; exit 1; }
+export PYTHON ZIG
+
+"$PYTHON" -c 'import sys; assert sys.version_info >= (3, 11), "Python 3.11+ is required (set PYTHON=...)"'
+
+./scripts/gizlet-build.sh
+
+app=dist/app
+rm -rf "$app"
+mkdir -p "$app/bin" "$app/engine/titles" "$app/licenses" "$app/store"
+
+cp target/aarch64-unknown-linux-gnu/release/pocket-native "$app/engine/pocket-native"
+chmod 0755 "$app/engine/pocket-native"
+
+# The first smoke build keeps the original title profiles, but not the
+# built-in GPU drivers: use the Mesa/Panfrost stack supplied by Gizlet OS.
+cp -R titles/. "$app/engine/titles/"
+cp LICENSE CREDITS.md assets/fonts/OFL.txt "$app/licenses/"
+"$ZIG" cc -target aarch64-linux-gnu.2.36 -std=c11 -Os -Wall -Wextra -Werror \
+    gizlet/launch.c -o "$app/bin/launch"
+chmod 0755 "$app/bin/launch"
+
+cp store/icon.png "$app/icon.png"
+
+"$PYTHON" scripts/pack.py "$root"
