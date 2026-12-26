@@ -69,7 +69,7 @@ From the repository root:
 ```
 
 The package is written to
-`dist/dev.local.pocket-native-0.1.0-aarch64-unknown-linux-gnu-lite.gzl`.
+`dist/dev.local.pocket-native-0.1.3-aarch64-unknown-linux-gnu-lite.gzl`.
 `./scripts/dev.sh run` deliberately explains that this device-only app has no
 desktop window to run on the Mac.
 
@@ -95,16 +95,29 @@ the EGL/GLES, GBM and SDL2 libraries it loads at run time.
 
 - The pinned 0.7.5 source rebuilt as an AArch64 ELF and the packaged `.gzl`
   passed the host-side structure, checksum and ELF checks.
-- The packaged app was extracted and launched in a temporary Ubuntu 24.04
+- The 0.1.0 packaged app was extracted and launched in a temporary Ubuntu 24.04
   arm64 VM. It reached the upstream manager screen at 640x480, switched
   through `Games`, `Add games` and `Settings` using a virtual gamepad, and
   exited with status 0 when B was sent. The three screenshots under
   `store/screenshots/` are captures from that VM. Details and the exact test
   setup are in [docs/gizlet-smoke.md](docs/gizlet-smoke.md).
 - This VM test used Xvfb, Mesa llvmpipe and a small wrapper that omitted the
-  handheld-only KMS path. **It is not yet a test on Gizlet OS or on the
-  RG35XX Plus.** The real Gizlet sandbox, display handoff, controls and
-  launcher return remain for the physical-device check.
+  handheld-only KMS path.
+- On the actual RG35XX Plus running Gizlet OS, **0.1.3** selected
+  `/dev/dri/card1`, initialized a 640x480 panel at 60 Hz, rendered with Mesa
+  Panfrost, selected the `Microsoft X-Box 360 pad` exposed by Gizlet, and
+  drew frames continuously (52 panel refreshes in each five-second window).
+  The on-screen look and the real D-pad/B-return check still need the user's
+  confirmation.
+
+For Gizlet OS, the engine's KMS init tries `/dev/dri/card0`, `card1` and
+`card2` and keeps the first with a usable GBM device and KMS resources.
+Gizlet's RG35XX split puts the GPU at `card0` and the DSI display controller
+at `card1`, so the scan is required. This app also requests the stable
+Mesa/Panfrost stack (`GIZLET_GPU_DRIVER=mesa`) for its engine launch: the
+experimental G31 stack rejected one of the engine's GLES shaders. The app
+prefers Gizlet's `gizlet-vpad/` gamepad, because the raw H700 input node is
+root-only inside the Gizlet sandbox.
 
 ## Directory layout at run time
 

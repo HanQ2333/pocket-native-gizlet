@@ -15,13 +15,16 @@ Gizlet OS.
 - Rust: 1.101.0, target `aarch64-unknown-linux-gnu`
 - Zig: 0.17.1
 - Source: Pocket Native commit `2799914381a9d576ce30abf5f305778b53e256cb`
-- Package: `dev.local.pocket-native-0.1.0-aarch64-unknown-linux-gnu-lite.gzl`
+- Package: `dev.local.pocket-native-0.1.3-aarch64-unknown-linux-gnu-lite.gzl`
 
 The rebuilt engine was stripped by Cargo and has `libc.so.6` and
 `libm.so.6` as its only DT_NEEDED libraries. It loads EGL/GLES, GBM and SDL2
 at run time; Gizlet Runtime 1 supplies those.
 
 ## Linux VM smoke
+
+This offscreen VM check was run against 0.1.0, before the Gizlet-device-only
+display and virtual-gamepad fixes in 0.1.2 and 0.1.3.
 
 The package was copied to a temporary Ubuntu 24.04 arm64 Lima VM, extracted
 with Python's zipfile (the ZIP records 0755 modes for both ELF files), and
@@ -53,11 +56,30 @@ are `store/screenshots/01-games.png`, `02-add-games.png` and
 English UI. The `/tmp/pn-save` path visible in the Add games screen is the VM
 test's `GIZLET_SAVE_DIR`, not a path used by the real device.
 
-## Still to verify on the RG35XX Plus
+## RG35XX Plus Gizlet OS check
 
-1. Install the `.gzl` from GIZLETDATA/apps or with `gizlet install`.
-2. Launch Pocket Native Local from the Gizlet Launcher.
-3. Confirm the screen appears through Gizlet's normal display handoff.
-4. Confirm real D-pad/A/B input moves through the manager and B returns to
-   the Launcher.
-5. Capture the launcher log and any `launch-error.txt` if that fails.
+On 2026-12-27, 0.1.3 was installed with `gizlet install` and started with
+`gizlet start dev.local.pocket-native` on the actual RG35XX Plus (Gizlet OS,
+Anbernic RG35XX 2024 board). Its log showed:
+
+```text
+display on /dev/dri/card1
+panel 640x480 at 60.000 Hz
+drawing with OpenGL ES on Mali-G31 MC1 (Panfrost) (OpenGL ES 3.1 Mesa 26.3.2)
+buttons from Microsoft X-Box 360 pad, numbered the usual way
+0 games, 0 to update, 3.6 GB free
+```
+
+It kept presenting frames (`pictures up ... 52` every five seconds) without
+the earlier G31 shader error. Before 0.1.3, the failures were: only
+`/dev/dri/card0` tried (Gizlet's DSI controller is `card1`), the raw H700
+input node unreadable inside the sandbox, and the experimental G31 GLES stack
+rejecting an engine shader.
+
+## Still to confirm on the RG35XX Plus
+
+1. The user sees the manager screen and it fits the 640x480 panel.
+2. Real D-pad/A/B input moves through the manager and B returns to the
+   Launcher.
+3. Re-enter My ROMs after that and confirm only the current TF1 and TF2 cards
+   remain listed.

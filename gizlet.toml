@@ -1,6 +1,6 @@
 id = "dev.local.pocket-native"
 name = "Pocket Native Local"
-version = "0.1.0"
+version = "0.1.3"
 kind = "app"
 category = "app"
 subcategories = ["utility"]

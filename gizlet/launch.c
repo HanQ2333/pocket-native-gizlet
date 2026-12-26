@@ -116,6 +116,13 @@ int main(void) {
         setenv("ZAKURO_DATA", manage_data, 1) != 0 ||
         setenv("ZAKURO_FAST", "1", 1) != 0 ||
         setenv("ZAKURO_KMS", "1", 1) != 0 ||
+        /*
+         * Gizlet's experimental G31 userspace stack rejects one of Pocket
+         * Native's GLES shaders ("missing vertex attribute"). Request the
+         * stable Mesa/Panfrost stack for this app only; the inner
+         * gizlet-run call resolves GIZLET_GPU_DRIVER again.
+         */
+        setenv("GIZLET_GPU_DRIVER", "mesa", 1) != 0 ||
         setenv("ZAKURO_RECOMPILED", recompiled, 1) != 0 ||
         setenv("ZAKURO_SHADER_MANIFEST", shader_manifest, 1) != 0 ||
         setenv("ZAKURO_VERTEX_LIST", vertex_list, 1) != 0 ||

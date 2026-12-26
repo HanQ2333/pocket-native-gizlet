@@ -38,6 +38,7 @@ class LaunchTest(unittest.TestCase):
                 "  printf 'CONFIG=%s\\n' \"$POCKET_NATIVE_CONFIG\"\n"
                 "  printf 'LOG=%s\\n' \"$POCKET_NATIVE_LOG\"\n"
                 "  printf 'CARRIED=%s\\n' \"$POCKET_NATIVE_CARRIED_DRIVERS\"\n"
+                "  printf 'GPU=%s\\n' \"$GIZLET_GPU_DRIVER\"\n"
                 "} > \"$CAPTURE\"\n",
                 encoding="utf-8",
             )
@@ -77,6 +78,7 @@ class LaunchTest(unittest.TestCase):
             self.assertEqual(values["CONFIG"], str(save / "library" / "config"))
             self.assertEqual(values["LOG"], str(save / "library" / "config" / "manage" / "log.txt"))
             self.assertEqual(values["CARRIED"], str(save / "library" / "no-carried-drivers"))
+            self.assertEqual(values["GPU"], "mesa")
             for child in ("games", "roms", "saves", "mods", "cheats", "textures", "amiibo", "filters", "engine"):
                 self.assertTrue((Path(root) / child).is_dir(), child)
             self.assertTrue((Path(root) / "config" / "manage").is_dir())

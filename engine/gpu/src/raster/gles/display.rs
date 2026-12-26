@@ -499,19 +499,39 @@ impl Kms {
     pub(super) unsafe fn open() -> Result<Kms, String> {
         let drm: &'static _ = Box::leak(Box::new(open(&["libdrm.so.2", "libdrm.so"]).map_err(|why| format!("could not load libdrm, {why}"))?));
         let gbm: &'static _ = Box::leak(Box::new(open(&["libgbm.so.1", "libgbm.so"]).map_err(|why| format!("could not load libgbm, {why}"))?));
-        let path = CString::new("/dev/dri/card0").map_err(|error| error.to_string())?;
-        let fd = libc::open(path.as_ptr(), libc::O_RDWR | libc::O_CLOEXEC);
-        if fd < 0 {
-            return Err("could not open /dev/dri/card0".into());
+        // The GPU and display controller can be separate DRM devices. Gizlet's
+        // H700 puts the GPU on card0 and the DSI panel's KMS device on card1;
+        // the other handheld systems usually put both on card0. Try the usual
+        // cards in order instead of assuming card0 always has the panel.
+        let mut chosen = None;
+        let mut tried = Vec::new();
+        for name in ["/dev/dri/card0", "/dev/dri/card1", "/dev/dri/card2"] {
+            let path = CString::new(name).map_err(|error| error.to_string())?;
+            let fd = libc::open(path.as_ptr(), libc::O_RDWR | libc::O_CLOEXEC);
+            if fd < 0 {
+                tried.push(format!("{name}: open"));
+                continue;
+            }
+            let resources = call!(drm, "drmModeGetResources", fn(i32) -> *mut DrmModeRes, fd);
+            if resources.is_null() {
+                tried.push(format!("{name}: no KMS"));
+                libc::close(fd);
+                continue;
+            }
+            let device = call!(gbm, "gbm_create_device", fn(i32) -> *mut c_void, fd);
+            if device.is_null() {
+                tried.push(format!("{name}: no GBM"));
+                call!(drm, "drmModeFreeResources", fn(*mut DrmModeRes) -> (), resources);
+                libc::close(fd);
+                continue;
+            }
+            log::info!("display on {name}");
+            chosen = Some((fd, device, resources));
+            break;
         }
-        let device = call!(gbm, "gbm_create_device", fn(i32) -> *mut c_void, fd);
-        if device.is_null() {
-            return Err("no GBM device".into());
-        }
-        let resources = call!(drm, "drmModeGetResources", fn(i32) -> *mut DrmModeRes, fd);
-        if resources.is_null() {
-            return Err("no KMS resources".into());
-        }
+        let Some((fd, device, resources)) = chosen else {
+            return Err(format!("no GBM/KMS display ({})", tried.join(", ")));
+        };
         let res = &*resources;
         let banana = banana_os();
         let mut panels = Vec::new();

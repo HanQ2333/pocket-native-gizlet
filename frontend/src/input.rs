@@ -310,15 +310,23 @@ pub fn gamepad() -> Option<(String, String)> {
 
 /// the pad in /proc/bus/input/devices' text, its event device and name.
 fn pad_among(devices: &str) -> Option<(String, String)> {
-    // muOS hides the pad it reads behind its own, so that one goes first, and
-    // a pad's keyboard and mouse halves, ROCKNIX's "OSH PB Controller
-    // Keyboard" and "Mouse", last
+    // Gizlet OS exposes the handheld's controls through its virtual gamepad
+    // (Phys=gizlet-vpad/...). The raw device is root-only inside the Gizlet
+    // sandbox, so prefer the virtual one. After that, muOS hides the pad it
+    // reads behind its own, and a pad's keyboard and mouse halves go last.
     let mut blocks: Vec<&str> = devices.split("\n\n").collect();
-    blocks.sort_by_key(|block| (!block.contains("N: Name=\"muOS-Keys\""), block.lines().any(|line| line.starts_with("N: Name=") && (line.contains("Keyboard") || line.contains("Mouse")))));
+    blocks.sort_by_key(|block| {
+        (
+            !block.contains("gizlet-vpad/"),
+            !block.contains("N: Name=\"muOS-Keys\""),
+            block.lines().any(|line| line.starts_with("N: Name=") && (line.contains("Keyboard") || line.contains("Mouse"))),
+        )
+    });
     blocks.into_iter().find_map(|block| {
         // the name comes in quotes
         let name = block.lines().find_map(|line| line.strip_prefix("N: Name="))?.trim_matches('"');
-        if !name.contains("Gamepad") && !name.contains("Controller") && !name.contains("Joypad") && !name.contains("joypad") && name != "play_joystick" && !h700_pad(name) && !rk3562_pad(name) && !miyoo_pad(name) && name != "muOS-Keys" {
+        let gizlet_vpad = block.contains("gizlet-vpad/");
+        if !gizlet_vpad && name != "Microsoft X-Box 360 pad" && !name.contains("Gamepad") && !name.contains("Controller") && !name.contains("Joypad") && !name.contains("joypad") && name != "play_joystick" && !h700_pad(name) && !rk3562_pad(name) && !miyoo_pad(name) && name != "muOS-Keys" {
             return None;
         }
         let handlers = block.lines().find_map(|line| line.strip_prefix("H: Handlers="))?;
@@ -1397,6 +1405,16 @@ mod tests {
             .collect::<Vec<_>>()
             .join("\n");
         assert_eq!(pad_among(&devices), Some(("/dev/input/event3".to_owned(), "OpenSimHardware OSH PB Controller".to_owned())));
+    }
+
+    #[test]
+    fn gizlet_virtual_gamepad_wins_over_the_raw_handheld_pad() {
+        let devices = [
+            "I: Bus=0019 Vendor=484b Product=14df Version=0100\nN: Name=\"H700 Gamepad\"\nP: Phys=rocknix-singleadc-joypad/input0\nH: Handlers=event3",
+            "I: Bus=0003 Vendor=045e Product=028e Version=0110\nN: Name=\"Microsoft X-Box 360 pad\"\nP: Phys=gizlet-vpad/slot0\nH: Handlers=event4",
+        ]
+        .join("\n\n");
+        assert_eq!(pad_among(&devices), Some(("/dev/input/event4".to_owned(), "Microsoft X-Box 360 pad".to_owned())));
     }
 
     #[test]
