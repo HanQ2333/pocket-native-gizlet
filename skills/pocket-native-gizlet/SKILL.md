@@ -50,6 +50,9 @@ Read `README.md` for logs. Do not put SSH passwords or tokens in the repo.
   Gizlet `gizlet-vpad/` path and accepts `Microsoft X-Box 360 pad`.
 - For this app only, `gizlet/launch.c` requests `GIZLET_GPU_DRIVER=mesa`.
   Gizlet's experimental G31 driver rejected a Pocket Native shader.
+  `docs/performance-and-gpu-driver.md` records why (the G31 compiler is a
+  subset and unqualified); do not remove the Mesa override without new
+  evidence.
 - `gizlet/launch.c` is a forked loop, not a one-shot `exec`: manager status
   `4` reads `engine/next`, selects the game (or Download Play child), sets
   per-game `ZAKURO_*` paths and launches it; status `3` restarts a game; a

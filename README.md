@@ -15,8 +15,9 @@ Pocket Native's `next` marker into a built game, and returns to the manager
 after the game ends. The manager, add games, common settings and launch
 messages use Simplified Chinese when `GIZLET_LANG` is `zh-CN`; deep and rare
 settings fall back to English. Game data such as ROMs, built `title.so`
-files and saves stays local and outside the package. A GitHub-linked Gizlet
-Store release is being prepared; nothing is published yet.
+files and saves stays local and outside the package. It is published on the
+Gizlet Store at
+[gizlet.io/github.com/HanQ2333/pocket-native-gizlet](https://gizlet.io/github.com/HanQ2333/pocket-native-gizlet).
 
 The Gizlet integration is informed by [gizlet/skill](https://github.com/gizlet/skill)
 at commit `662b75076cebcbc89ce2a69692c6822e8fbb6a76` and
@@ -76,13 +77,14 @@ Pocket Native needs its 3DS recompiler, a KMS/EGL display path and a direct
 handheld gamepad. Those do not run in the Gizlet browser player, so this is
 an aarch64 Gizlet OS package only; there is no wasm32 build.
 
-## Gizlet Store route
+## Gizlet Store
 
-The planned route is GitHub-linked, with the repository at
-`github.com/HanQ2333/pocket-native-gizlet`. `.github/workflows/store-ci.yml`
-builds the package and hands `dist/*.gzl` to the shared Store workflows: a
-push to `main` makes a dev release and pushing `v0.7.5` makes the stable
-release. There is no `hosted` field and no hosted gizlet to create.
+The app is published through the GitHub-linked route, with the repository at
+`github.com/HanQ2333/pocket-native-gizlet` and the stable tag `v0.7.5`.
+`.github/workflows/store-ci.yml` builds the package and hands `dist/*.gzl`
+to the shared Store workflows: a push to `main` makes a dev release and
+pushing `v<version>` makes the stable release. There is no `hosted` field
+and no hosted gizlet to create.
 
 ## Rebuilding and upstream updates
 
