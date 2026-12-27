@@ -30,8 +30,18 @@ struct paths {
 };
 
 static int join(char *out, size_t size, const char *left, const char *right) {
-    int wrote = snprintf(out, size, "%s%s%s", left, right[0] == '\0' ? "" : "/", right);
-    return wrote > 0 && (size_t)wrote < size;
+    /*
+     * Some callers grow a path in place (join(buffer, ..., buffer, part)).
+     * snprintf does not allow its destination to overlap an input, and glibc
+     * can corrupt that path, so format into a temporary first.
+     */
+    char result[PATH_MAX];
+    int wrote = snprintf(result, sizeof(result), "%s%s%s", left, right[0] == '\0' ? "" : "/", right);
+    if (wrote <= 0 || (size_t)wrote >= size || (size_t)wrote >= sizeof(result)) {
+        return 0;
+    }
+    memcpy(out, result, (size_t)wrote + 1);
+    return 1;
 }
 
 static int make_dir(const char *path) {

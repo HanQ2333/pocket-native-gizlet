@@ -5,7 +5,7 @@ This is a local-only Gizlet OS adaptation of
 upstream commit named in the release's `engine/SOURCE.txt`:
 `2799914381a9d576ce30abf5f305778b53e256cb`.
 
-**Current build: 0.1.4 — English manager, on-card game build, and game
+**Current build: 0.1.5 — English manager, on-card game build, and game
 launch.** The launcher starts the upstream game manager, follows Pocket
 Native's `next` marker into a built game, and returns to the manager after
 the game ends. Game data such as ROMs, built `title.so` files and saves stays
@@ -75,7 +75,7 @@ From the repository root:
 ```
 
 The package is written to
-`dist/dev.local.pocket-native-0.1.4-aarch64-unknown-linux-gnu-lite.gzl`.
+`dist/dev.local.pocket-native-0.1.5-aarch64-unknown-linux-gnu-lite.gzl`.
 `./scripts/dev.sh run` deliberately explains that this device-only app has no
 desktop window to run on the Mac.
 
@@ -123,8 +123,9 @@ the EGL/GLES, GBM and SDL2 libraries it loads at run time.
   upstream `3dsrecomp add` path. In 0.1.3, pressing Play exited to the
   Launcher because the manager returned status 4 after writing
   `library/engine/next` and the old launcher had no loop to follow it.
-  Version **0.1.4** adds that manager → game → manager loop and bundles the
-  recompiler tools. The user's Play check of 0.1.4 is the next step.
+  Version **0.1.4** added that manager → game → manager loop and bundled the
+  recompiler tools, but glibc exposed an overlapping-snprintf bug in the
+  in-place path builder. Version **0.1.5** fixes the per-game data path.
 
 For Gizlet OS, the engine's KMS init tries `/dev/dri/card0`, `card1` and
 `card2` and keeps the first with a usable GBM device and KMS resources.

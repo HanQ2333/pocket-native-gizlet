@@ -15,7 +15,7 @@ Gizlet OS.
 - Rust: 1.101.0, target `aarch64-unknown-linux-gnu`
 - Zig: 0.17.1
 - Source: Pocket Native commit `2799914381a9d576ce30abf5f305778b53e256cb`
-- Package: `dev.local.pocket-native-0.1.4-aarch64-unknown-linux-gnu-lite.gzl`
+- Package: `dev.local.pocket-native-0.1.5-aarch64-unknown-linux-gnu-lite.gzl`
 
 The rebuilt engine was stripped by Cargo and has `libc.so.6` and
 `libm.so.6` as its only DT_NEEDED libraries. It loads EGL/GLES, GBM and SDL2
@@ -92,8 +92,16 @@ exited. Version 0.1.4:
 - bundles `3dsrecomp` and `llvm.zst` and links them from the current
   read-only app mount into the writable `library/engine/`.
 
+The first 0.1.4 install on the device passed the host test but failed its
+first Play because `join()` built in-place paths with overlapping
+`snprintf()`. glibc produced a bad save path; its `make_dirs()` failed and
+`launch-error.txt` said `could not prepare this game's data folder`.
+Version 0.1.5 formats into a temporary buffer before copying back, so the
+per-game data path `saves/0004000000137E00` is valid. This was found from the
+real-device launch-error file and manager log.
+
 ## Still to confirm on the RG35XX Plus
 
-1. Press Play on 0.1.4 and confirm NSMB2 itself starts.
+1. Press Play on 0.1.5 and confirm NSMB2 itself starts.
 2. Exit the in-game menu and confirm it returns to the Pocket Native manager.
 3. Press B at the top-level manager and confirm it returns to Gizlet Launcher.
