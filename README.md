@@ -2,6 +2,8 @@
 
 感谢 Pocket Native 作者和所有贡献者把项目开源，这个 Gizlet OS 移植版基于其 0.7.5 源码。Many thanks to the pocket-native authors and contributors for open-sourcing their work.
 
+> **尚未进入掌机商店**。目前可以通过本页链接安装。点赞和评论能帮助我们挑选进入掌机商店的 gizlet。
+
 # Pocket Native Local for Gizlet OS
 
 This is an unofficial community Gizlet OS adaptation of
@@ -9,14 +11,14 @@ This is an unofficial community Gizlet OS adaptation of
 upstream commit named in the release's `engine/SOURCE.txt`:
 `2799914381a9d576ce30abf5f305778b53e256cb`.
 
-**Current build: 0.7.5 — Simplified Chinese key-path UI, on-card game build,
+**Current build: 0.7.5.1 — Simplified Chinese key-path UI, on-card game build,
 and game launch.** The launcher starts the upstream game manager, follows
 Pocket Native's `next` marker into a built game, and returns to the manager
 after the game ends. The manager, add games, common settings and launch
 messages use Simplified Chinese when `GIZLET_LANG` is `zh-CN`; deep and rare
 settings fall back to English. Game data such as ROMs, built `title.so`
-files and saves stays local and outside the package. It is published on the
-Gizlet Store at
+files and saves stays local and outside the package. Its public Gizlet page
+(not yet listed in the handheld Store) is at
 [gizlet.io/github.com/HanQ2333/pocket-native-gizlet](https://gizlet.io/github.com/HanQ2333/pocket-native-gizlet).
 
 The Gizlet integration is informed by [gizlet/skill](https://github.com/gizlet/skill)
@@ -77,10 +79,15 @@ Pocket Native needs its 3DS recompiler, a KMS/EGL display path and a direct
 handheld gamepad. Those do not run in the Gizlet browser player, so this is
 an aarch64 Gizlet OS package only; there is no wasm32 build.
 
-## Gizlet Store
+## Gizlet page
 
-The app is published through the GitHub-linked route, with the repository at
-`github.com/HanQ2333/pocket-native-gizlet` and the stable tag `v0.7.5`.
+The app has a public gizlet.io page through the GitHub-linked route, with the
+repository at `github.com/HanQ2333/pocket-native-gizlet` and the latest stable
+tag `v0.7.5.1`. It is not yet listed in the handheld Store; the Gizlet API
+reports `visibility: published` and `visibility_reason: awaiting editorial
+approval`. [Gizlet's listing documentation](https://github.com/gizlet/gizlet/blob/main/docs/gizlet-toml.md#listing)
+describes listing as an editorial decision informed by likes and comments,
+with no documented threshold or application form.
 `.github/workflows/store-ci.yml` builds the package and hands `dist/*.gzl`
 to the shared Store workflows: a push to `main` makes a dev release and
 pushing `v<version>` makes the stable release. There is no `hosted` field
@@ -118,7 +125,7 @@ From the repository root:
 ```
 
 The package is written to
-`dist/dev.local.pocket-native-0.7.5-aarch64-unknown-linux-gnu-lite.gzl`.
+`dist/dev.local.pocket-native-0.7.5.1-aarch64-unknown-linux-gnu-lite.gzl`.
 `./scripts/dev.sh run` deliberately explains that this device-only app has no
 desktop window to run on the Mac.
 
@@ -183,11 +190,15 @@ normal build.
   Plus.
 - Version 0.7.5 renders the key-path Chinese UI. Offscreen frames captured
   from the real handheld at both 640x480 and 1024x768 show all Chinese
-  glyphs, the game list, add-games and settings; those three 1024x768
-  captures replaced `store/screenshots/`. With a fresh settings file the
+  glyphs, the game list and settings. With a fresh settings file the
   add-games path displays `/media/tf2/roms`. The app user (UID 20001) can
   list and read `/media/tf2/roms` and the CIA; it cannot write there, which
   is fine because Add games copies into the app's library.
+- Build 0.7.5.1 replaces the second Store screenshot with a direct 640x480
+  DRM/KMS capture of the currently running NSMB2 game (upscaled to
+  1024x768), renames the listing to `3DS 模拟器`, and adds the handheld
+  Store notice. The capture read the active scanout framebuffer through a
+  small libdrm helper.
 
 For Gizlet OS, the engine's KMS init tries `/dev/dri/card0`, `card1` and
 `card2` and keeps the first with a usable GBM device and KMS resources.

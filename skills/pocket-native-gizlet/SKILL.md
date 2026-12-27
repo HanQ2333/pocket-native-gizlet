@@ -31,7 +31,8 @@ export PYTHON=/path/to/python3
 ./scripts/dev.sh package
 ```
 
-Output: `dist/dev.local.pocket-native-0.7.5-aarch64-unknown-linux-gnu-lite.gzl`.
+Output: `dist/dev.local.pocket-native-<version>-aarch64-unknown-linux-gnu-lite.gzl`.
+The checked-in version is `0.7.5.1`: upstream 0.7.5 plus a packaging revision.
 `SKIP_RUST_BUILD=1 ./scripts/dev.sh package` only repacks when the Rust binary
 has not changed. `scripts/verify.py` checks the package, source version and
 Chinese font glyph coverage.
@@ -87,11 +88,12 @@ Read `README.md` for logs. Do not put SSH passwords or tokens in the repo.
   `assets/logo/source/gizlet-handheld-icon.jpg` (project-owner supplied).
   The manager header reads `assets/logo/colour.rgba`; the progress screen
   uses `assets/logo/mono.alpha`. Do not run it unless changing the art.
-- Store screenshots are 1024x768 real renders. They were captured with the
-  offscreen path (`ZAKURO_PANEL_SHOT`, `ZAKURO_PANEL_SIZE=1024x768`,
-  `POCKET_NATIVE_START_PAGE=games|add|settings`) while running as the app
-  UID. `02-add-games.png` was made from a temporary empty root so the TF2
-  CIA appears as a new game. See `docs/gizlet-smoke.md` for the history.
+- Store screenshots are 1024x768. 01 and 03 were captured with the offscreen
+  path (`ZAKURO_PANEL_SHOT`, `ZAKURO_PANEL_SIZE=1024x768`,
+  `POCKET_NATIVE_START_PAGE=games|settings`) while running as the app UID.
+  `02-gameplay.png` is a 640x480 DRM/KMS scanout capture of the running NSMB2
+  game (upscaled to 1024x768); use a libdrm helper reading the active CRTC
+  framebuffer rather than `/dev/fb0`. See `docs/gizlet-smoke.md`.
 
 ## Git and Store route
 

@@ -9,9 +9,10 @@
   makes the rounded header logo and the monochrome loading mark, and composes
   the cover. It uses no Nintendo logo or game art.
 - `store/screenshots/01-games.png` and `03-settings.png`: real 0.7.5
-  renderings from the RG35XX Plus. `02-add-games.png` is a real rendering
-  with the user's NSMB2 test title and library; those game files are not in
-  the package. The captures also show the test game's icon/title.
+  renderings from the RG35XX Plus. `02-gameplay.png` is a direct 640x480
+  DRM/KMS scanout capture of the user's currently running NSMB2 game,
+  upscaled to 1024x768; those game files are not in the package. The
+  captures also show the test game's icon/title.
 - `gizlet/launch.c`, `scripts/dev.sh`, `scripts/gizlet-build.sh`,
   `scripts/package.sh`, `scripts/pack.py`, `scripts/verify.py`,
   `scripts/zig-cc`, and the Gizlet metadata in `gizlet.toml` and `store/`:

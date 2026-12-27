@@ -1,4 +1,7 @@
-# Pocket Native Local
+# 3DS Emulator (Pocket Native Local)
+
+**Not yet listed in the handheld Store.** Install it from this link. Likes
+and comments help Gizlet pick gizlets for the handheld Store.
 
 Pocket Native 0.7.5 for Gizlet OS, with a Simplified Chinese game manager
 and menus. It can add your own 3DS games, build them on the handheld, and

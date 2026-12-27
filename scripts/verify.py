@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
+import re
 import subprocess
 import struct
 import sys
@@ -25,9 +26,12 @@ def main() -> None:
     cargo = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
     source_version = cargo["workspace"]["package"]["version"]
     build_version = spec["version"]
-    # The Store CI version action appends "-dev.<run>" on the runner. The
-    # checked-in file must still carry the plain upstream version.
-    if build_version != source_version and not build_version.startswith(source_version + "-dev."):
+    # The port may add a dotted packaging revision (0.7.5.1), and the Store CI
+    # version action appends "-dev.<run>" on the runner. The checked-in file
+    # only keeps the plain source version plus an optional packaging revision.
+    plain = build_version.split("-dev.", 1)[0]
+    valid_plain = plain == source_version or re.fullmatch(re.escape(source_version) + r"(?:\.\d+)+", plain)
+    if not valid_plain:
         fail("gizlet.toml version does not match the source Cargo.toml version")
     package, = spec["packages"]
     package_path = ROOT / "dist" / (

@@ -1,10 +1,10 @@
 id = "dev.local.pocket-native"
-name = "Pocket Native Local"
-version = "0.7.5"
+name = "3DS 模拟器"
+version = "0.7.5.1"
 kind = "app"
 category = "app"
 subcategories = ["utility"]
-description = "Pocket Native 0.7.5 for Gizlet OS: build and play your own 3DS games on the handheld, with a Simplified Chinese manager. No game data is included."
+description = "Pocket Native 0.7.5 for Gizlet OS: build and play your own 3DS games on the handheld, with a Simplified Chinese manager. Not yet listed in the handheld Store — install from this link. Likes and comments help Gizlet pick gizlets for the handheld Store. No game data is included."
 color = "#136a6a"
 license = "GPL-3.0-or-later"
 runtime = 1
@@ -12,15 +12,16 @@ icon = "store/icon.png"
 cover = "store/cover.png"
 screenshots = [
     "store/screenshots/01-games.png",
-    "store/screenshots/02-add-games.png",
+    "store/screenshots/02-gameplay.png",
     "store/screenshots/03-settings.png",
 ]
 
 [names]
-zh-CN = "Pocket Native 中文版"
+en = "3DS Emulator"
+zh-CN = "3DS 模拟器"
 
 [descriptions]
-zh-CN = "Pocket Native 0.7.5 的 Gizlet OS 版：在掌机上本地构建并运行自己的 3DS 游戏，管理界面为简体中文。不包含任何游戏数据。"
+zh-CN = "Pocket Native 0.7.5 的 Gizlet OS 版：在掌机上本地构建并运行自己的 3DS 游戏，管理界面为简体中文。尚未进入掌机商店，可以通过链接安装。点赞和评论能帮助我们挑选进入掌机商店的 gizlet。不包含任何游戏数据。"
 
 [about]
 en = "store/about.en.md"

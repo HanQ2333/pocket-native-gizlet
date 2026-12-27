@@ -16,7 +16,7 @@ on-device game build/play check.
 - Rust: 1.101.0, target `aarch64-unknown-linux-gnu`
 - Zig: 0.17.1
 - Source: Pocket Native commit `2799914381a9d576ce30abf5f305778b53e256cb`
-- Package: `dev.local.pocket-native-0.7.5-aarch64-unknown-linux-gnu-lite.gzl`
+- Package: `dev.local.pocket-native-0.7.5.1-aarch64-unknown-linux-gnu-lite.gzl`
 
 The rebuilt engine was stripped by Cargo and has `libc.so.6` and
 `libm.so.6` as its only DT_NEEDED libraries. It loads EGL/GLES, GBM and SDL2
@@ -52,10 +52,9 @@ INFO pocket_native::manage: 0 games, 0 to update, 7.5 GB free
 ```
 
 The runs exited with status 0 after sending B. The captured 640x480 frames
-are `store/screenshots/01-games.png`, `02-add-games.png` and
-`03-settings.png`. They show the empty library as expected and the unmodified
-English UI. The `/tmp/pn-save` path visible in the Add games screen is the VM
-test's `GIZLET_SAVE_DIR`, not a path used by the real device.
+showed the empty library as expected and the unmodified English UI. Those
+early VM captures have since been replaced by the 0.7.5/0.7.5.1 on-device
+captures under `store/screenshots/`.
 
 ## RG35XX Plus Gizlet OS check
 
@@ -115,9 +114,8 @@ The user then confirmed that NSMB2 starts and is playable on 0.1.5.
   Settings, launch/build labels and the frequent pause-menu labels. Deep
   settings, help paragraphs and diagnostics remain English.
 - Chinese UI frames were rendered from the real handheld with the offscreen
-  `ZAKURO_PANEL_SHOT` path at 640x480 and 1024x768. The three 1024x768
-  captures replaced `store/screenshots/`; they show `游戏`, `添加游戏`,
-  `设置`, `开始游戏`, the default ROM folder and common settings.
+  `ZAKURO_PANEL_SHOT` path at 640x480 and 1024x768. The 1024x768 captures
+  show `游戏`, `设置`, `开始游戏` and common settings.
 - At the owner's request the Store icon, cover and the embedded manager
   header/loading logos use the 3DS-style handheld image supplied as
   `assets/logo/source/gizlet-handheld-icon.jpg`. The three screenshots were
@@ -130,6 +128,15 @@ The user then confirmed that NSMB2 starts and is playable on 0.1.5.
   and read `nsmb2_gold_cn.cia` (header read succeeded). Creating a file in
   `/media/tf2/roms` is denied by the Gizlet mount. Add games only reads the
   source and copies it into the library; `keep_rom` defaults to On.
+- Build 0.7.5.1 replaces the second Store screenshot with a direct 640x480
+  DRM/KMS scanout capture of the currently running NSMB2 game (upscaled to
+  1024x768). It also renames the listing to `3DS 模拟器` and adds the
+  handheld-Store notice to the README, description and about page. The
+  capture read the active CRTC framebuffer through a small libdrm helper.
+- Gizlet reports `visibility: published` and
+  `visibility_reason: awaiting editorial approval`. Its documentation says
+  handheld Store listing is an editorial decision informed by likes and
+  comments, with no documented numeric threshold or application form.
 
 ## Remaining manual checks
 
