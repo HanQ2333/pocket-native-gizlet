@@ -118,6 +118,10 @@ The user then confirmed that NSMB2 starts and is playable on 0.1.5.
   `ZAKURO_PANEL_SHOT` path at 640x480 and 1024x768. The three 1024x768
   captures replaced `store/screenshots/`; they show `游戏`, `添加游戏`,
   `设置`, `开始游戏`, the default ROM folder and common settings.
+- At the owner's request the Store icon, cover and the embedded manager
+  header/loading logos use the 3DS-style handheld image supplied as
+  `assets/logo/source/gizlet-handheld-icon.jpg`. The three screenshots were
+  recaptured after that change and show the new icon at the top left.
 - With `rom_folder` removed from a fresh settings file, the Add games view
   showed `/media/tf2/roms`, proving the new default selection. A saved
   folder still wins. The order is `POCKET_NATIVE_ROM_FOLDER` override,

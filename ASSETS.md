@@ -1,11 +1,13 @@
 # Assets and attribution
 
-## Original for this build
+## Icons, artwork and screenshots
 
-- `store/icon.png` and `store/cover.png`: original illustrations of a generic
-  dual-screen clamshell handheld, drawn for this build by
-  `tools/make_store_art.py`. They do not use a Nintendo logo, product photo
-  or game art.
+- `store/icon.png`, `store/cover.png`, the embedded
+  `assets/logo/colour.rgba`/`mono.alpha` and `pocket-native.png/.ico`: made
+  from `assets/logo/source/gizlet-handheld-icon.jpg`, an icon image supplied
+  by the project owner for this app. `tools/make_store_art.py` resizes it,
+  makes the rounded header logo and the monochrome loading mark, and composes
+  the cover. It uses no Nintendo logo or game art.
 - `store/screenshots/01-games.png` and `03-settings.png`: real 0.7.5
   renderings from the RG35XX Plus. `02-add-games.png` is a real rendering
   with the user's NSMB2 test title and library; those game files are not in
@@ -25,11 +27,9 @@ upstream menu font and its OFL notice are at upstream commit
 MIT terms, the separate GPL-3.0-or-later terms for multiplayer code, and the
 restrictions on the Pocket Native logos.
 
-For this fork's build, the two embedded logo atlases
-`assets/logo/colour.rgba` and `assets/logo/mono.alpha` are the fork's own
-simple `PN` wordmark. The other upstream logo source files remain as
-upstream source but are not included in the `.gzl`; the Store icon in the
-package is our own `store/icon.png`.
+For this fork's build, the two embedded logo atlases are generated from the
+project owner's supplied icon (see above). The other upstream logo source
+files remain as upstream source but are not included in the `.gzl`.
 
 The package includes the machine-generated Chinese menu font inside the
 rebuilt engine and the upstream license notices in `licenses/`. The font is

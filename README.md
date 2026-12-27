@@ -35,10 +35,11 @@ in [UPSTREAM_README.md](UPSTREAM_README.md).
 - `frontend/src/i18n.rs` holds the small Simplified Chinese lookup and its
   dynamic count/progress forms. `assets/fonts/menu.font` is built from
   Noto Sans SC and includes the glyphs used by that file.
-- `store/` has an original dual-screen handheld icon/cover and captures of
-  the 0.7.5 Chinese UI. The upstream Pocket Native logo is **not** included
-  in the `.gzl`; the upstream license restricts use of those logos to
-  approved releases.
+- `store/` uses the project owner's supplied 3DS-style handheld icon for the
+  app and for the cover, plus captures of the 0.7.5 Chinese UI. The same
+  icon is embedded as the manager header logo. The upstream Pocket Native
+  logo is **not** included in the `.gzl`; the upstream license restricts use
+  of those logos to approved releases.
 
 ## Current local scope
 
@@ -121,8 +122,10 @@ editing `frontend/src/i18n.rs`, regenerate the atlas with:
 python tools/bake_font.py assets/fonts/NotoSansSC.ttf assets/fonts/menu.font frontend/src/i18n.rs
 ```
 
-That step needs Pillow. `tools/make_store_art.py` recreates the original
-3DS-style icon and Store cover; neither script runs during a normal build.
+That step needs Pillow. `tools/make_store_art.py` recreates the Store icon,
+cover and embedded logo atlases from
+`assets/logo/source/gizlet-handheld-icon.jpg`; neither script runs during a
+normal build.
 
 ## Install and smoke test
 
@@ -205,6 +208,6 @@ The upstream code and its license notices are unchanged; see [LICENSE](LICENSE),
 [CREDITS.md](CREDITS.md) and [UPSTREAM_README.md](UPSTREAM_README.md). The
 engine contains upstream multiplayer code under
 GPL-3.0-or-later, so the combined packaged binary is distributed under
-`GPL-3.0-or-later`. The new Gizlet launcher, build files, Chinese metadata and
-original icon/cover were written for this local port. The upstream Pocket
-Native logo is not used.
+`GPL-3.0-or-later`. The new Gizlet launcher, build files and Chinese metadata
+were written for this port. The app/cover art is based on an image supplied
+by the project owner. The upstream Pocket Native logo is not used.
