@@ -20,13 +20,17 @@ when the system `python3` is older.
 `./scripts/dev.sh package` after changing the build, packaging, assets or
 `gizlet.toml`.
 
+For a rebuild on another device or with a fresh AI context, use
+`skills/pocket-native-gizlet/SKILL.md`. For a newer upstream release, read
+`docs/upstream-update.md` first.
+
 ## Gizlet rules
 
 - `gizlet.toml` is the device-facing source of truth. Keep the app id, target
   and save layout stable once a device has used them.
 - **Local scope:** the 0.7.5 key-path Simplified Chinese UI is the agreed
-  scope; leave rare/deep settings and diagnostics in English. Add Store
-  publishing work only after the release step is explicitly confirmed.
+  scope; leave rare/deep settings and diagnostics in English. The owner has
+  authorized the first GitHub-linked Store release.
 - **Release route (chosen by the user):** GitHub-linked gizlet at
   `github.com/HanQ2333/pocket-native-gizlet`. Do not use the hosted
   `gizlet-publish.py create` route. The GitHub CLI has a persistent global
@@ -39,7 +43,7 @@ when the system `python3` is older.
   `/dev/uinput`, `/sys` writes or other system-level operations.
 - Do not include ROMs, `title.so`, saves, BIOS files or other user game data
   in a `.gzl`. Do not add the upstream Pocket Native logo; the upstream
-  license reserves it for approved releases. Use the original art in
+  license reserves it for approved releases. Use the owner-supplied art in
   `store/`.
 - A native Gizlet entry must remain an executable AArch64 ELF. Do not replace
   `bin/launch` with a shell script.

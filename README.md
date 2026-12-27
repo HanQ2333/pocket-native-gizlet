@@ -1,3 +1,7 @@
+**Upstream source / 上游源码:** [github.com/whovian64/pocket-native](https://github.com/whovian64/pocket-native)
+
+感谢 Pocket Native 作者和所有贡献者把项目开源，这个 Gizlet OS 移植版基于其 0.7.5 源码。Many thanks to the pocket-native authors and contributors for open-sourcing their work.
+
 # Pocket Native Local for Gizlet OS
 
 This is an unofficial community Gizlet OS adaptation of
@@ -79,6 +83,16 @@ The planned route is GitHub-linked, with the repository at
 builds the package and hands `dist/*.gzl` to the shared Store workflows: a
 push to `main` makes a dev release and pushing `v0.7.5` makes the stable
 release. There is no `hosted` field and no hosted gizlet to create.
+
+## Rebuilding and upstream updates
+
+For a fresh AI context or another machine, use the short
+[Pocket Native Gizlet skill](skills/pocket-native-gizlet/SKILL.md): it lists
+the four build commands, the local fixes that must survive a merge, and the
+minimum facts needed to verify a package. For the next Pocket Native
+release, follow [the upstream update playbook](docs/upstream-update.md)
+instead of re-porting; it describes the merge path and the files that carry
+this fork's changes.
 
 ## Build on macOS arm64
 
