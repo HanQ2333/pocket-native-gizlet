@@ -15,7 +15,7 @@ Gizlet OS.
 - Rust: 1.101.0, target `aarch64-unknown-linux-gnu`
 - Zig: 0.17.1
 - Source: Pocket Native commit `2799914381a9d576ce30abf5f305778b53e256cb`
-- Package: `dev.local.pocket-native-0.1.3-aarch64-unknown-linux-gnu-lite.gzl`
+- Package: `dev.local.pocket-native-0.1.4-aarch64-unknown-linux-gnu-lite.gzl`
 
 The rebuilt engine was stripped by Cargo and has `libc.so.6` and
 `libm.so.6` as its only DT_NEEDED libraries. It loads EGL/GLES, GBM and SDL2
@@ -76,10 +76,24 @@ the earlier G31 shader error. Before 0.1.3, the failures were: only
 input node unreadable inside the sandbox, and the experimental G31 GLES stack
 rejecting an engine shader.
 
+The user confirmed the manager displayed and controls worked, then added
+`New Super Mario Bros. 2 Gold Edition (CN).cia` using the on-card recompiler:
+the built title is `0004000000137E00` with a 9.2 MB `title.so` and a 343 MB
+`roms/0004000000137E00.3ds`; the log showed `1 games, 0 to update`.
+Pressing Play in 0.1.3 exited to the Launcher because the manager returns
+status 4 after writing `library/engine/next` and the old launcher simply
+exited. Version 0.1.4:
+
+- forks Pocket Native and waits for it, so the manager can return 4;
+- reads and removes `engine/next`, launches the selected game with the
+  per-game `ZAKURO_DATA`/`ZAKURO_RECOMPILED`/shader/vertex settings;
+- returns to the manager after the game exits and restarts a game when it
+  returns status 3 (Reset);
+- bundles `3dsrecomp` and `llvm.zst` and links them from the current
+  read-only app mount into the writable `library/engine/`.
+
 ## Still to confirm on the RG35XX Plus
 
-1. The user sees the manager screen and it fits the 640x480 panel.
-2. Real D-pad/A/B input moves through the manager and B returns to the
-   Launcher.
-3. Re-enter My ROMs after that and confirm only the current TF1 and TF2 cards
-   remain listed.
+1. Press Play on 0.1.4 and confirm NSMB2 itself starts.
+2. Exit the in-game menu and confirm it returns to the Pocket Native manager.
+3. Press B at the top-level manager and confirm it returns to Gizlet Launcher.

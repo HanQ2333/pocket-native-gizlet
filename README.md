@@ -5,10 +5,12 @@ This is a local-only Gizlet OS adaptation of
 upstream commit named in the release's `engine/SOURCE.txt`:
 `2799914381a9d576ce30abf5f305778b53e256cb`.
 
-**Current phase: A, the English manager-screen smoke test.** It checks only
-that the upstream game manager starts under Gizlet OS and can be left cleanly.
-It does not launch a game yet, does not run the 3DS recompiler, and is not
-localized. Nothing here is published to Gizlet Store.
+**Current build: 0.1.4 — English manager, on-card game build, and game
+launch.** The launcher starts the upstream game manager, follows Pocket
+Native's `next` marker into a built game, and returns to the manager after
+the game ends. Game data such as ROMs, built `title.so` files and saves stays
+local and outside the package. The UI is not localized yet, and nothing here
+is published to Gizlet Store.
 
 The Gizlet integration is informed by [gizlet/skill](https://github.com/gizlet/skill)
 at commit `662b75076cebcbc89ce2a69692c6822e8fbb6a76` and
@@ -19,18 +21,21 @@ in [UPSTREAM_README.md](UPSTREAM_README.md).
 ## What this fork adds
 
 - `gizlet/launch.c` is the AArch64 ELF entry. It creates Pocket Native's
-  writable library directories under `GIZLET_SAVE_DIR`, points the upstream
-  engine at them, disables the bundled Mali driver so Gizlet Runtime 1's Mesa
-  stack is used, and launches `engine/pocket-native --manage` through
-  `$GIZLET_RUNTIME_1/bin/gizlet-run`.
+  writable library directories under `GIZLET_SAVE_DIR`, links the package's
+  tools/titles/engine into that library, and runs the manager and its selected
+  game through `$GIZLET_RUNTIME_1/bin/gizlet-run`. After a game ends it returns
+  to the manager; the top-level B Quit exits the app to the Gizlet Launcher.
 - `scripts/` builds and packages the Gizlet smoke app. It keeps the upstream
   development tools and their original names untouched (they remain in this
   repository for later phases).
+- `vendor/pocket-native-0.7.5/tools/` is the upstream release's compiled
+  on-card recompiler bundle (`3dsrecomp`, `llvm.zst`, headers, font and
+  licenses). It is bundled so **Add games** works on the handheld.
 - `store/` has original, simple art for this local test build. The upstream
   Pocket Native logo is **not** included in the `.gzl`; the upstream license
   restricts use of those logos to approved releases.
 
-## First scope (phase A)
+## Current local scope
 
 - **Audience:** the owner of one RG35XX Plus running Gizlet OS.
 - **Device:** aarch64 Gizlet OS, 640x480 built-in panel.
@@ -38,10 +43,11 @@ in [UPSTREAM_README.md](UPSTREAM_README.md).
   browser/web package.
 - **Flow to verify:** install the local `.gzl`, open Pocket Native from the
   Gizlet Launcher, see the English `Games` / `Add games` / `Settings` manager
-  screen, then press B to leave it and return to the Gizlet Launcher.
-- **Out of scope for this phase:** UI translation, loading or starting a
-  game, adding/recompiling a game, savestates, power scripts, Store listing,
-  Store publishing, and any changes to game/ROM data.
+  screen, add a `.cia`/`.3ds` from the ROM folder, start the game, and after
+  the game ends return to the manager. Pressing B at the top-level manager
+  exits to the Gizlet Launcher.
+- **Out of scope for now:** UI translation, Store listing/publishing, custom
+  power scripts, Download Play, and any changes to game/ROM data.
 - **Data:** the empty library and settings go under
   `$GIZLET_SAVE_DIR/library`; the read-only app directory is never used for
   state. The package contains no ROM, no `title.so`, no save, and no user
@@ -69,9 +75,13 @@ From the repository root:
 ```
 
 The package is written to
-`dist/dev.local.pocket-native-0.1.3-aarch64-unknown-linux-gnu-lite.gzl`.
+`dist/dev.local.pocket-native-0.1.4-aarch64-unknown-linux-gnu-lite.gzl`.
 `./scripts/dev.sh run` deliberately explains that this device-only app has no
 desktop window to run on the Mac.
+
+`SKIP_RUST_BUILD=1 ./scripts/dev.sh package` uses the existing release engine
+binary when only `gizlet/launch.c` or package files changed. A normal package
+build still recompiles the upstream source with Cargo.
 
 The cross-linker wrapper is adapted from Gizlet's Overeaten repository (MIT).
 It targets glibc 2.36 through Zig, and the resulting engine needs only
@@ -109,6 +119,12 @@ the EGL/GLES, GBM and SDL2 libraries it loads at run time.
   drew frames continuously (52 panel refreshes in each five-second window).
   The on-screen look and the real D-pad/B-return check still need the user's
   confirmation.
+- The user then confirmed the manager and installed NSMB2 through the
+  upstream `3dsrecomp add` path. In 0.1.3, pressing Play exited to the
+  Launcher because the manager returned status 4 after writing
+  `library/engine/next` and the old launcher had no loop to follow it.
+  Version **0.1.4** adds that manager → game → manager loop and bundles the
+  recompiler tools. The user's Play check of 0.1.4 is the next step.
 
 For Gizlet OS, the engine's KMS init tries `/dev/dri/card0`, `card1` and
 `card2` and keeps the first with a usable GBM device and KMS resources.

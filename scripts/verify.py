@@ -36,7 +36,15 @@ def main() -> None:
         return
     with zipfile.ZipFile(package_path) as archive:
         names = archive.namelist()
-        for required in ("bin/launch", "engine/pocket-native", "manifest.json", "CHECKSUMS", "icon.png"):
+        for required in (
+            "bin/launch",
+            "engine/pocket-native",
+            "engine/tools/3dsrecomp",
+            "engine/tools/llvm.zst",
+            "manifest.json",
+            "CHECKSUMS",
+            "icon.png",
+        ):
             if required not in names:
                 fail(f"missing {required}")
         if any(name.startswith("games/") or name.endswith((".3ds", ".cia", ".cci", ".cxi")) for name in names):

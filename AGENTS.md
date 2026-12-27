@@ -1,7 +1,7 @@
 # Pocket Native Local for Gizlet OS
 
-A local-only Gizlet OS smoke test for Pocket Native 0.7.5. Setup, controls,
-layout and the current phase-A scope are in
+A local-only Gizlet OS adaptation of Pocket Native 0.7.5. Setup, controls,
+layout and the current local scope are in
 [README.md](README.md).
 
 ## Commands
@@ -24,11 +24,12 @@ when the system `python3` is older.
 
 - `gizlet.toml` is the device-facing source of truth. Keep the app id, target
   and save layout stable once a device has used them.
-- **Phase A only:** do not add game-launch, recompiler, localization or Store
-  publishing work without a fresh user instruction. Keep this build English
-  and local-only.
+- **Local scope:** keep the app local and English until the user asks for the
+  localization step. Do not add Store publishing without a fresh instruction.
 - The read-only app directory is `GIZLET_APP_DIR`; state belongs under
   `GIZLET_SAVE_DIR`. Never hard-code `/data` or `/media/tf1`.
+- `GIZLET_APP_DIR` is a new mount path on every launch. Any link created in
+  the save folder must be refreshed on each launch, or be a real file.
 - Gizlet apps are unprivileged: do not add root, systemctl, EmulationStation,
   `/dev/uinput`, `/sys` writes or other system-level operations.
 - Do not include ROMs, `title.so`, saves, BIOS files or other user game data
