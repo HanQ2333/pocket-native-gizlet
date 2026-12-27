@@ -100,8 +100,9 @@ Version 0.1.5 formats into a temporary buffer before copying back, so the
 per-game data path `saves/0004000000137E00` is valid. This was found from the
 real-device launch-error file and manager log.
 
+The user then confirmed that NSMB2 starts and is playable on 0.1.5.
+
 ## Still to confirm on the RG35XX Plus
 
-1. Press Play on 0.1.5 and confirm NSMB2 itself starts.
-2. Exit the in-game menu and confirm it returns to the Pocket Native manager.
-3. Press B at the top-level manager and confirm it returns to Gizlet Launcher.
+1. Exit the in-game menu and confirm it returns to the Pocket Native manager.
+2. Press B at the top-level manager and confirm it returns to Gizlet Launcher.

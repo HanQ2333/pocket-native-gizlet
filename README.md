@@ -126,6 +126,8 @@ the EGL/GLES, GBM and SDL2 libraries it loads at run time.
   Version **0.1.4** added that manager → game → manager loop and bundled the
   recompiler tools, but glibc exposed an overlapping-snprintf bug in the
   in-place path builder. Version **0.1.5** fixes the per-game data path.
+  The user then confirmed that NSMB2 starts and is playable on the RG35XX
+  Plus.
 
 For Gizlet OS, the engine's KMS init tries `/dev/dri/card0`, `card1` and
 `card2` and keeps the first with a usable GBM device and KMS resources.
