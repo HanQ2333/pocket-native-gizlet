@@ -23,7 +23,11 @@ def fail(message: str) -> None:
 def main() -> None:
     spec = tomllib.loads((ROOT / "gizlet.toml").read_text(encoding="utf-8"))
     cargo = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
-    if spec["version"] != cargo["workspace"]["package"]["version"]:
+    source_version = cargo["workspace"]["package"]["version"]
+    build_version = spec["version"]
+    # The Store CI version action appends "-dev.<run>" on the runner. The
+    # checked-in file must still carry the plain upstream version.
+    if build_version != source_version and not build_version.startswith(source_version + "-dev."):
         fail("gizlet.toml version does not match the source Cargo.toml version")
     package, = spec["packages"]
     package_path = ROOT / "dist" / (
