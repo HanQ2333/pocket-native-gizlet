@@ -31,7 +31,7 @@ chmod 0755 "$app/engine/pocket-native"
 cp -R titles/. "$app/engine/titles/"
 cp -R vendor/pocket-native-0.7.5/tools/. "$app/engine/tools/"
 chmod -R u+rwX,go+rX "$app/engine/tools"
-cp LICENSE CREDITS.md assets/fonts/OFL.txt "$app/licenses/"
+cp LICENSE CREDITS.md assets/fonts/OFL.txt assets/fonts/NotoSansSC-OFL.txt "$app/licenses/"
 "$ZIG" cc -target aarch64-linux-gnu.2.36 -std=c11 -Os -Wall -Wextra -Werror \
     gizlet/launch.c -o "$app/bin/launch"
 chmod 0755 "$app/bin/launch"

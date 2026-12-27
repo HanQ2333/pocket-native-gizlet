@@ -1,6 +1,6 @@
 # Pocket Native Local for Gizlet OS
 
-A local-only Gizlet OS adaptation of Pocket Native 0.7.5. Setup, controls,
+A community Gizlet OS adaptation of Pocket Native 0.7.5. Setup, controls,
 layout and the current local scope are in
 [README.md](README.md).
 
@@ -24,8 +24,13 @@ when the system `python3` is older.
 
 - `gizlet.toml` is the device-facing source of truth. Keep the app id, target
   and save layout stable once a device has used them.
-- **Local scope:** keep the app local and English until the user asks for the
-  localization step. Do not add Store publishing without a fresh instruction.
+- **Local scope:** the 0.7.5 key-path Simplified Chinese UI is the agreed
+  scope; leave rare/deep settings and diagnostics in English. Add Store
+  publishing work only after the release step is explicitly confirmed.
+- **Release route (chosen by the user):** GitHub-linked gizlet at
+  `github.com/HanQ2333/pocket-native-gizlet`. Do not use the hosted
+  `gizlet-publish.py create` route. The GitHub CLI has a persistent global
+  login as HanQ2333; use `gh` from a login shell or `~/.local/bin/gh`.
 - The read-only app directory is `GIZLET_APP_DIR`; state belongs under
   `GIZLET_SAVE_DIR`. Never hard-code `/data` or `/media/tf1`.
 - `GIZLET_APP_DIR` is a new mount path on every launch. Any link created in
@@ -34,7 +39,7 @@ when the system `python3` is older.
   `/dev/uinput`, `/sys` writes or other system-level operations.
 - Do not include ROMs, `title.so`, saves, BIOS files or other user game data
   in a `.gzl`. Do not add the upstream Pocket Native logo; the upstream
-  license reserves it for approved releases. Use the original test art in
+  license reserves it for approved releases. Use the original art in
   `store/`.
 - A native Gizlet entry must remain an executable AArch64 ELF. Do not replace
   `bin/launch` with a shell script.

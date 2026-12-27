@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Bakes the menu font into assets/fonts/menu.font.
 
-    tools/bake_font.py MPLUSRounded1c-Medium.ttf assets/fonts/menu.font
+    tools/bake_font.py assets/fonts/NotoSansSC.ttf assets/fonts/menu.font \
+        frontend/src/i18n.rs
 
-M PLUS Rounded 1c comes from https://github.com/google/fonts (ofl/mplusrounded1c).
+Noto Sans SC comes from https://github.com/google/fonts (ofl/notosanssc) and
+is distributed under its sibling OFL.txt. The optional third path adds every
+non-ASCII character in that file to the glyph set (used for the Chinese UI).
 The file holds one alpha atlas and, for each size, its glyphs:
 
     b"PNF1", u16 atlas width, u16 atlas height, u16 sizes
@@ -14,20 +17,36 @@ The file holds one alpha atlas and, for each size, its glyphs:
 """
 import struct
 import sys
+from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
 SIZES = (15, 13)
 CHARACTERS = [chr(c) for c in range(32, 127)] + [chr(c) for c in range(160, 256)] + list("…←→↑↓")
-WIDTH = 512
+WIDTH = 1024
 
 
-def main(ttf, out):
-    fonts = [ImageFont.truetype(ttf, size) for size in SIZES]
+def main(ttf, out, extra=None):
+    characters = list(CHARACTERS)
+    if extra:
+        source = Path(extra).read_text(encoding="utf-8")
+        for character in source:
+            if ord(character) >= 128 and character not in characters:
+                characters.append(character)
+    fonts = []
+    for size in SIZES:
+        font = ImageFont.truetype(ttf, size)
+        # Noto Sans SC is a variable font whose default instance is thin.
+        # The upstream menu used a medium face, so use a readable weight.
+        try:
+            font.set_variation_by_axes([500])
+        except (AttributeError, OSError):
+            pass
+        fonts.append(font)
     placed, x, y, row = [], 1, 1, 0
     for font in fonts:
         glyphs = []
-        for char in CHARACTERS:
+        for char in characters:
             left, top, right, bottom = font.getbbox(char, anchor="ls")
             width, height = max(right - left, 0), max(bottom - top, 0)
             if x + width + 1 > WIDTH:
@@ -52,4 +71,4 @@ def main(ttf, out):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    main(*sys.argv[1:4])

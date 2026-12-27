@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Host-side checks for the phase-A Gizlet smoke package."""
+"""Host-side checks for the Gizlet package and its localized menu font."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import struct
 import sys
 import tomllib
 import zipfile
@@ -21,6 +22,9 @@ def fail(message: str) -> None:
 
 def main() -> None:
     spec = tomllib.loads((ROOT / "gizlet.toml").read_text(encoding="utf-8"))
+    cargo = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
+    if spec["version"] != cargo["workspace"]["package"]["version"]:
+        fail("gizlet.toml version does not match the source Cargo.toml version")
     package, = spec["packages"]
     package_path = ROOT / "dist" / (
         f"{spec['id']}-{spec['version']}-{package['target']}-{package['tier']}.gzl"
@@ -31,6 +35,7 @@ def main() -> None:
             fail(f"launcher contains a system-level dependency: {forbidden}")
     if spec["id"] != "dev.local.pocket-native" or package["entry"] != "bin/launch":
         fail("unexpected app identity or entry")
+    check_chinese_font()
     if not package_path.is_file():
         print("PASS: source checks (package not built yet)")
         return
@@ -75,7 +80,28 @@ def main() -> None:
             if mode & 0o111 != 0o111:
                 fail(f"{name} is not executable")
     subprocess.run([sys.executable, "-m", "py_compile", str(ROOT / "scripts" / "pack.py")], check=True)
-    print("PASS: phase-A Gizlet smoke package structure and checksums")
+    print("PASS: Gizlet package structure, version, checksums and Chinese font")
+
+
+def check_chinese_font() -> None:
+    """Every non-ASCII character in the lookup must be present in the atlas."""
+    data = (ROOT / "assets" / "fonts" / "menu.font").read_bytes()
+    if data[:4] != b"PNF1":
+        fail("menu.font is not a PNF1 atlas")
+    _, _, faces = struct.unpack_from("<HHH", data, 4)
+    offset = 10
+    glyphs: set[int] = set()
+    for _ in range(faces):
+        _, _, _, count = struct.unpack_from("<HHHH", data, offset)
+        offset += 8
+        for _ in range(count):
+            glyph, = struct.unpack_from("<I", data, offset)
+            glyphs.add(glyph)
+            offset += 18
+    lookup = (ROOT / "frontend" / "src" / "i18n.rs").read_text(encoding="utf-8")
+    missing = sorted({char for char in lookup if ord(char) >= 128 and ord(char) not in glyphs})
+    if missing:
+        fail("Chinese font is missing glyphs from i18n.rs: " + " ".join(missing[:20]))
 
 
 if __name__ == "__main__":

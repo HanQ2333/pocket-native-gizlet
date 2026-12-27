@@ -33,6 +33,7 @@ mod font;
 mod hint;
 #[cfg(target_os = "linux")]
 mod installed;
+mod i18n;
 pub mod input;
 mod keyboard;
 mod layout;

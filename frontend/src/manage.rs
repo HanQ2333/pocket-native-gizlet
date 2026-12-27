@@ -405,6 +405,18 @@ impl App {
         }
         let last = std::fs::read_to_string(app.own().join(LAST)).unwrap_or_default();
         app.show(&last);
+        // Used to capture review screenshots without physical button input.
+        // The normal launch leaves this unset and starts on Games or Add.
+        if let Ok(page) = std::env::var("POCKET_NATIVE_START_PAGE") {
+            match page.as_str() {
+                "games" => app.go(Page::Games),
+                "add" => app.go(Page::Add),
+                "settings" => app.go(Page::Settings),
+                "storage" => app.go(Page::Storage),
+                "about" => app.go(Page::About),
+                _ => {}
+            }
+        }
         app
     }
 
@@ -496,7 +508,7 @@ impl App {
     }
 
     fn rom_folder(&self) -> PathBuf {
-        self.settings.rom_folder.clone().filter(|folder| folder.is_dir()).unwrap_or_else(|| installed::own_roms(&self.folders))
+        self.settings.rom_folder.clone().filter(|folder| folder.is_dir()).unwrap_or_else(|| installed::default_roms(&self.folders))
     }
 
     /// the games there are to add.

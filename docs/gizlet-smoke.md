@@ -1,13 +1,14 @@
-# Phase-A smoke test
+# Gizlet OS smoke and localization test
 
 Date: 2026-12-27
 
 ## Scope
 
-This verifies that the packaged Gizlet launcher and the rebuilt upstream
-Pocket Native 0.7.5 manager start, draw, change tabs and exit. It does not
-launch a 3DS game, build a game, test sound, or prove the same display path on
-Gizlet OS.
+This file records the phased bring-up of the Gizlet OS build: the initial
+manager smoke test, the on-device display/input and game-launch fixes, and
+the 0.7.5 Simplified Chinese key-path UI. The early smoke test only checked
+that the manager started, drew and exited; later sections record the
+on-device game build/play check.
 
 ## Host build
 
@@ -15,7 +16,7 @@ Gizlet OS.
 - Rust: 1.101.0, target `aarch64-unknown-linux-gnu`
 - Zig: 0.17.1
 - Source: Pocket Native commit `2799914381a9d576ce30abf5f305778b53e256cb`
-- Package: `dev.local.pocket-native-0.1.5-aarch64-unknown-linux-gnu-lite.gzl`
+- Package: `dev.local.pocket-native-0.7.5-aarch64-unknown-linux-gnu-lite.gzl`
 
 The rebuilt engine was stripped by Cargo and has `libc.so.6` and
 `libm.so.6` as its only DT_NEEDED libraries. It loads EGL/GLES, GBM and SDL2
@@ -102,7 +103,31 @@ real-device launch-error file and manager log.
 
 The user then confirmed that NSMB2 starts and is playable on 0.1.5.
 
-## Still to confirm on the RG35XX Plus
+## 0.7.5: Simplified Chinese key-path UI
+
+- `frontend/src/i18n.rs` holds the offline English → Simplified Chinese
+  lookup and small dynamic forms (counts, sizes, progress). It is selected
+  by `GIZLET_LANG=zh-CN`; other languages use the upstream English text.
+- `assets/fonts/menu.font` was rebuilt with Noto Sans SC Medium (OFL) and
+  contains every non-ASCII character in the lookup. The font stays in the
+  packaged engine, not a runtime download.
+- The Chinese coverage is the manager tabs/list, Add games, top-level
+  Settings, launch/build labels and the frequent pause-menu labels. Deep
+  settings, help paragraphs and diagnostics remain English.
+- Chinese UI frames were rendered from the real handheld with the offscreen
+  `ZAKURO_PANEL_SHOT` path at 640x480 and 1024x768. The three 1024x768
+  captures replaced `store/screenshots/`; they show `游戏`, `添加游戏`,
+  `设置`, `开始游戏`, the default ROM folder and common settings.
+- With `rom_folder` removed from a fresh settings file, the Add games view
+  showed `/media/tf2/roms`, proving the new default selection. A saved
+  folder still wins. The order is `POCKET_NATIVE_ROM_FOLDER` override,
+  `/media/tf2/roms`, `/media/tf2`, then the old library-adjacent fallback.
+- As UID 20001 the handheld can list `/media/tf2`, list `/media/tf2/roms`,
+  and read `nsmb2_gold_cn.cia` (header read succeeded). Creating a file in
+  `/media/tf2/roms` is denied by the Gizlet mount. Add games only reads the
+  source and copies it into the library; `keep_rom` defaults to On.
+
+## Remaining manual checks
 
 1. Exit the in-game menu and confirm it returns to the Pocket Native manager.
 2. Press B at the top-level manager and confirm it returns to Gizlet Launcher.

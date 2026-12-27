@@ -103,6 +103,21 @@ pub fn own_roms(folders: &Folders) -> PathBuf {
     beside.into_iter().find(|place| place.is_dir()).unwrap_or_else(|| above.to_owned())
 }
 
+/// The folder the Add games view starts in on Gizlet OS.
+///
+/// Gizlet keeps the user's second card at /media/tf2. Prefer its roms folder,
+/// then the card's top level, instead of the Gizlet profile on the system
+/// card. User-chosen folders are saved in settings and bypass this default.
+pub fn default_roms(folders: &Folders) -> PathBuf {
+    let explicit = std::env::var_os("POCKET_NATIVE_ROM_FOLDER").map(PathBuf::from);
+    let candidates: Vec<PathBuf> = explicit.into_iter().chain([PathBuf::from("/media/tf2/roms"), PathBuf::from("/media/tf2")]).collect();
+    first_readable_folder(&candidates).unwrap_or_else(|| own_roms(folders))
+}
+
+fn first_readable_folder(candidates: &[PathBuf]) -> Option<PathBuf> {
+    candidates.iter().find(|folder| folder.is_dir() && std::fs::read_dir(folder).is_ok()).cloned()
+}
+
 /// the games in roms, around Pocket Native's folder and in the player's own
 /// that aren't built, by name.
 pub fn found(folders: &Folders, own: &Path) -> Vec<Found> {
@@ -455,6 +470,18 @@ pub mod tests {
         }
         assert_eq!(list(&folders, "").len(), 2);
         assert!(folders.saves(ONE).exists() && folders.saves(TWO).exists() && folders.rom(ONE).exists() && folders.engine().exists());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn the_default_rom_folder_skips_missing_or_unreadable_places() {
+        let dir = std::env::temp_dir().join(format!("pocket-native-rom-default-{}", std::process::id()));
+        let nested = dir.join("roms");
+        std::fs::create_dir_all(&nested).unwrap();
+        assert_eq!(first_readable_folder(&[dir.join("missing"), nested.clone(), dir.clone()]), Some(nested));
+        let fallback = dir.join("fallback");
+        assert_eq!(first_readable_folder(&[dir.join("missing")]), None);
+        assert_eq!(first_readable_folder(&[]).unwrap_or_else(|| fallback.clone()), fallback);
         std::fs::remove_dir_all(dir).unwrap();
     }
 }

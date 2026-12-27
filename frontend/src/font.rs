@@ -120,7 +120,8 @@ impl<'a> Canvas<'a> {
     }
 
     pub fn measure(&self, face: usize, text: &str) -> f32 {
-        self.font.faces[face].width(text)
+        let text = crate::i18n::text(text);
+        self.font.faces[face].width(text.as_ref())
     }
 
     /// whether the font has most of the text: a name only in Japanese has
@@ -151,6 +152,8 @@ impl<'a> Canvas<'a> {
     /// text from x, its top at y, in face size, right aligned at x when
     /// right is set.
     pub fn text(&mut self, face: usize, text: &str, x: f32, y: f32, color: [u8; 4], right: bool) {
+        let text = crate::i18n::text(text);
+        let text = text.as_ref();
         let face = &self.font.faces[face];
         let [width, height] = self.font.size.map(|size| size as f32);
         let mut pen = if right { x - face.width(text) } else { x };

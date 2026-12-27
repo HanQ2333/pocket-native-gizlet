@@ -1,16 +1,18 @@
 # Pocket Native Local for Gizlet OS
 
-This is a local-only Gizlet OS adaptation of
+This is an unofficial community Gizlet OS adaptation of
 [Pocket Native 0.7.5](https://github.com/whovian64/pocket-native), pinned to the
 upstream commit named in the release's `engine/SOURCE.txt`:
 `2799914381a9d576ce30abf5f305778b53e256cb`.
 
-**Current build: 0.1.5 — English manager, on-card game build, and game
-launch.** The launcher starts the upstream game manager, follows Pocket
-Native's `next` marker into a built game, and returns to the manager after
-the game ends. Game data such as ROMs, built `title.so` files and saves stays
-local and outside the package. The UI is not localized yet, and nothing here
-is published to Gizlet Store.
+**Current build: 0.7.5 — Simplified Chinese key-path UI, on-card game build,
+and game launch.** The launcher starts the upstream game manager, follows
+Pocket Native's `next` marker into a built game, and returns to the manager
+after the game ends. The manager, add games, common settings and launch
+messages use Simplified Chinese when `GIZLET_LANG` is `zh-CN`; deep and rare
+settings fall back to English. Game data such as ROMs, built `title.so`
+files and saves stays local and outside the package. A GitHub-linked Gizlet
+Store release is being prepared; nothing is published yet.
 
 The Gizlet integration is informed by [gizlet/skill](https://github.com/gizlet/skill)
 at commit `662b75076cebcbc89ce2a69692c6822e8fbb6a76` and
@@ -25,33 +27,57 @@ in [UPSTREAM_README.md](UPSTREAM_README.md).
   tools/titles/engine into that library, and runs the manager and its selected
   game through `$GIZLET_RUNTIME_1/bin/gizlet-run`. After a game ends it returns
   to the manager; the top-level B Quit exits the app to the Gizlet Launcher.
-- `scripts/` builds and packages the Gizlet smoke app. It keeps the upstream
-  development tools and their original names untouched (they remain in this
-  repository for later phases).
+- `scripts/` builds and packages the Gizlet app. It keeps the upstream
+  development tools and their original names untouched.
 - `vendor/pocket-native-0.7.5/tools/` is the upstream release's compiled
   on-card recompiler bundle (`3dsrecomp`, `llvm.zst`, headers, font and
   licenses). It is bundled so **Add games** works on the handheld.
-- `store/` has original, simple art for this local test build. The upstream
-  Pocket Native logo is **not** included in the `.gzl`; the upstream license
-  restricts use of those logos to approved releases.
+- `frontend/src/i18n.rs` holds the small Simplified Chinese lookup and its
+  dynamic count/progress forms. `assets/fonts/menu.font` is built from
+  Noto Sans SC and includes the glyphs used by that file.
+- `store/` has an original dual-screen handheld icon/cover and captures of
+  the 0.7.5 Chinese UI. The upstream Pocket Native logo is **not** included
+  in the `.gzl`; the upstream license restricts use of those logos to
+  approved releases.
 
 ## Current local scope
 
-- **Audience:** the owner of one RG35XX Plus running Gizlet OS.
+- **Audience:** RG35XX Plus running Gizlet OS (public release pending).
 - **Device:** aarch64 Gizlet OS, 640x480 built-in panel.
 - **Entry:** one native AArch64 launcher, one launcher icon, no Android and no
   browser/web package.
 - **Flow to verify:** install the local `.gzl`, open Pocket Native from the
-  Gizlet Launcher, see the English `Games` / `Add games` / `Settings` manager
-  screen, add a `.cia`/`.3ds` from the ROM folder, start the game, and after
-  the game ends return to the manager. Pressing B at the top-level manager
-  exits to the Gizlet Launcher.
-- **Out of scope for now:** UI translation, Store listing/publishing, custom
-  power scripts, Download Play, and any changes to game/ROM data.
+  Gizlet Launcher, see the Chinese `游戏` / `添加游戏` / `设置` manager screen,
+  add a `.cia`/`.3ds` from the ROM folder, start the game, and after the game
+  ends return to the manager. Pressing B at the top-level manager exits to
+  the Gizlet Launcher.
+- **Translation scope:** manager tabs and lists, add-games, top-level
+  settings, launch/build status, common confirmation and exit text. Rare
+  settings details, help sentences and diagnostics stay in English.
+- **ROM folder:** a saved folder in Settings wins. Otherwise the Add games
+  view prefers `/media/tf2/roms`, then `/media/tf2`, and only then the old
+  library-adjacent fallback. `POCKET_NATIVE_ROM_FOLDER` can override the
+  default for a test run.
+- **Out of scope for now:** Store publishing, custom power scripts, Download
+  Play, and any changes to game/ROM data.
 - **Data:** the empty library and settings go under
   `$GIZLET_SAVE_DIR/library`; the read-only app directory is never used for
   state. The package contains no ROM, no `title.so`, no save, and no user
   data.
+
+## Why there is no web package
+
+Pocket Native needs its 3DS recompiler, a KMS/EGL display path and a direct
+handheld gamepad. Those do not run in the Gizlet browser player, so this is
+an aarch64 Gizlet OS package only; there is no wasm32 build.
+
+## Gizlet Store route
+
+The planned route is GitHub-linked, with the repository at
+`github.com/HanQ2333/pocket-native-gizlet`. `.github/workflows/store-ci.yml`
+builds the package and hands `dist/*.gzl` to the shared Store workflows: a
+push to `main` makes a dev release and pushing `v0.7.5` makes the stable
+release. There is no `hosted` field and no hosted gizlet to create.
 
 ## Build on macOS arm64
 
@@ -75,7 +101,7 @@ From the repository root:
 ```
 
 The package is written to
-`dist/dev.local.pocket-native-0.1.5-aarch64-unknown-linux-gnu-lite.gzl`.
+`dist/dev.local.pocket-native-0.7.5-aarch64-unknown-linux-gnu-lite.gzl`.
 `./scripts/dev.sh run` deliberately explains that this device-only app has no
 desktop window to run on the Mac.
 
@@ -88,13 +114,23 @@ It targets glibc 2.36 through Zig, and the resulting engine needs only
 `libc.so.6` and `libm.so.6` as DT_NEEDED libraries; Gizlet Runtime 1 supplies
 the EGL/GLES, GBM and SDL2 libraries it loads at run time.
 
+The Chinese menu font is Noto Sans SC (SIL OFL, from Google Fonts). After
+editing `frontend/src/i18n.rs`, regenerate the atlas with:
+
+```bash
+python tools/bake_font.py assets/fonts/NotoSansSC.ttf assets/fonts/menu.font frontend/src/i18n.rs
+```
+
+That step needs Pillow. `tools/make_store_art.py` recreates the original
+3DS-style icon and Store cover; neither script runs during a normal build.
+
 ## Install and smoke test
 
 1. Copy the `.gzl` into TF1's `GIZLETDATA/apps/`, or from a terminal run
    `gizlet install /path/to/the-file.gzl`.
 2. Open **Pocket Native Local** from the Gizlet Launcher.
-3. The expected screen is the English manager: a row of `Games`, `Add games`,
-   `Settings`; an empty library with no game files; and a `B Quit` hint.
+3. The expected screen is the Chinese manager: a row of `游戏`, `添加游戏`,
+   `设置`; the game list; and `A 打开   X 开始   B 退出`.
 4. Press **B**. It should exit to the Gizlet Launcher without errors.
 5. If it fails, the launcher and upstream engine write
    `launch-error.txt` and `library/config/manage/log.txt` under the app's
@@ -117,8 +153,6 @@ the EGL/GLES, GBM and SDL2 libraries it loads at run time.
   `/dev/dri/card1`, initialized a 640x480 panel at 60 Hz, rendered with Mesa
   Panfrost, selected the `Microsoft X-Box 360 pad` exposed by Gizlet, and
   drew frames continuously (52 panel refreshes in each five-second window).
-  The on-screen look and the real D-pad/B-return check still need the user's
-  confirmation.
 - The user then confirmed the manager and installed NSMB2 through the
   upstream `3dsrecomp add` path. In 0.1.3, pressing Play exited to the
   Launcher because the manager returned status 4 after writing
@@ -128,6 +162,13 @@ the EGL/GLES, GBM and SDL2 libraries it loads at run time.
   in-place path builder. Version **0.1.5** fixes the per-game data path.
   The user then confirmed that NSMB2 starts and is playable on the RG35XX
   Plus.
+- Version 0.7.5 renders the key-path Chinese UI. Offscreen frames captured
+  from the real handheld at both 640x480 and 1024x768 show all Chinese
+  glyphs, the game list, add-games and settings; those three 1024x768
+  captures replaced `store/screenshots/`. With a fresh settings file the
+  add-games path displays `/media/tf2/roms`. The app user (UID 20001) can
+  list and read `/media/tf2/roms` and the CIA; it cannot write there, which
+  is fine because Add games copies into the app's library.
 
 For Gizlet OS, the engine's KMS init tries `/dev/dri/card0`, `card1` and
 `card2` and keeps the first with a usable GBM device and KMS resources.
@@ -156,8 +197,7 @@ $GIZLET_SAVE_DIR/library/    writable state (created on first launch)
 
 The manager uses Pocket Native's existing controls: D-pad to move, A to
 open/confirm, B to go back or quit, X to play, and START to add selected
-games. A/B swapping, full controller remapping and Chinese UI are later
-phases.
+games. A/B swapping and full controller remapping remain upstream settings.
 
 ## License and credits
 
