@@ -1,10 +1,12 @@
-**Upstream source / 上游源码:** [github.com/whovian64/pocket-native](https://github.com/whovian64/pocket-native)
+[English](README.md) | [简体中文](README.zh-CN.md)
 
-感谢 Pocket Native 作者和所有贡献者把项目开源，这个 Gizlet OS 移植版基于其 0.7.5 源码。Many thanks to the pocket-native authors and contributors for open-sourcing their work.
+**Upstream source:** [github.com/whovian64/pocket-native](https://github.com/whovian64/pocket-native)
 
-> **尚未进入掌机商店**。目前可以通过本页链接安装。点赞和评论能帮助我们挑选进入掌机商店的 gizlet。
+Many thanks to the Pocket Native authors and contributors for open-sourcing their work. This Gizlet OS port is based on version 0.7.5.
 
-# Pocket Native Local for Gizlet OS
+> **Not yet listed in the handheld Store.** For now, install it from this link. Likes and comments help Gizlet choose gizlets for the handheld Store.
+
+# Pocket Native Local (3DS Emulator) for Gizlet OS
 
 This is an unofficial community Gizlet OS adaptation of
 [Pocket Native 0.7.5](https://github.com/whovian64/pocket-native), pinned to the
@@ -50,7 +52,7 @@ in [UPSTREAM_README.md](UPSTREAM_README.md).
 
 ## Current local scope
 
-- **Audience:** RG35XX Plus running Gizlet OS (public release pending).
+- **Audience:** RG35XX Plus running Gizlet OS (public Gizlet page by link; handheld Store approval pending).
 - **Device:** aarch64 Gizlet OS, 640x480 built-in panel.
 - **Entry:** one native AArch64 launcher, one launcher icon, no Android and no
   browser/web package.
@@ -66,8 +68,8 @@ in [UPSTREAM_README.md](UPSTREAM_README.md).
   view prefers `/media/tf2/roms`, then `/media/tf2`, and only then the old
   library-adjacent fallback. `POCKET_NATIVE_ROM_FOLDER` can override the
   default for a test run.
-- **Out of scope for now:** Store publishing, custom power scripts, Download
-  Play, and any changes to game/ROM data.
+- **Out of scope for now:** handheld Store approval, custom power scripts,
+  Download Play, and any changes to game/ROM data.
 - **Data:** the empty library and settings go under
   `$GIZLET_SAVE_DIR/library`; the read-only app directory is never used for
   state. The package contains no ROM, no `title.so`, no save, and no user
@@ -170,9 +172,9 @@ normal build.
 - The 0.1.0 packaged app was extracted and launched in a temporary Ubuntu 24.04
   arm64 VM. It reached the upstream manager screen at 640x480, switched
   through `Games`, `Add games` and `Settings` using a virtual gamepad, and
-  exited with status 0 when B was sent. The three screenshots under
-  `store/screenshots/` are captures from that VM. Details and the exact test
-  setup are in [docs/gizlet-smoke.md](docs/gizlet-smoke.md).
+  exited with status 0 when B was sent. Its screenshots were later replaced
+  by the 0.7.5/0.7.5.1 on-device captures. Details and the exact test setup
+  are in [docs/gizlet-smoke.md](docs/gizlet-smoke.md).
 - This VM test used Xvfb, Mesa llvmpipe and a small wrapper that omitted the
   handheld-only KMS path.
 - On the actual RG35XX Plus running Gizlet OS, **0.1.3** selected
