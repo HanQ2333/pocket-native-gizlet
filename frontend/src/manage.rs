@@ -266,6 +266,13 @@ enum Page {
     Browse,
 }
 
+/// a ROM move going on in the background, while the menu stays responsive.
+struct Migration {
+    toward_shared: bool,
+    started: Instant,
+    result: Receiver<Result<bool, String>>,
+}
+
 const TABS: [(Page, &str); 3] = [(Page::Games, "Games"), (Page::Add, "Add games"), (Page::Settings, "Settings")];
 
 #[derive(Debug, PartialEq, Clone, Copy)]
@@ -356,6 +363,7 @@ struct App {
     /// what the player picked, the shaders after it aside.
     began: Option<Job>,
     build: Option<Build>,
+    migration: Option<Migration>,
     failed: HashMap<String, String>,
     note: String,
     held: HashSet<u16>,
@@ -393,6 +401,7 @@ impl App {
             of: 0,
             began: None,
             build: None,
+            migration: None,
             failed: HashMap::new(),
             note: String::new(),
             held: HashSet::new(),
@@ -656,6 +665,31 @@ impl App {
     /// takes up what the build did since the last look, whether there is
     /// anything new to show.
     fn poll(&mut self) -> bool {
+        if self.migration.is_some() {
+            let outcome = self.migration.as_ref().map(|moving| moving.result.try_recv()).unwrap();
+            match outcome {
+                Ok(result) => {
+                    self.migration = None;
+                    match result {
+                        Ok(true) => self.note = "ROMs moved to TF1 space".to_owned(),
+                        Ok(false) => self.note = "ROMs moved to system storage".to_owned(),
+                        Err(error) => {
+                            log::warn!("could not move ROMs: {error}");
+                            self.note = error;
+                        }
+                    }
+                    self.reload();
+                    return true;
+                }
+                Err(TryRecvError::Empty) => return false,
+                Err(TryRecvError::Disconnected) => {
+                    self.migration = None;
+                    self.note = "Could not move ROMs: the move stopped".to_owned();
+                    self.reload();
+                    return true;
+                }
+            }
+        }
         let Some(build) = &mut self.build else { return false };
         let before = (build.progress.step, build.progress.done);
         let Some(ended) = build.poll() else {
@@ -714,6 +748,12 @@ impl App {
     /// the buttons held now, and a finger on the keyboard when that is up;
     /// whether there is anything new to show.
     fn step(&mut self, mut keys: HashSet<u16>, finger: Option<(f32, f32)>) -> bool {
+        if self.migration.is_some() {
+            // The worker owns the ROMs until it reports back. Keep redrawing
+            // its progress screen instead of blocking the UI thread.
+            self.held = keys;
+            return true;
+        }
         if let Some((open, asks)) = &mut self.typing {
             let outcome = open.input(&keys, finger);
             let asks = *asks;
@@ -882,15 +922,14 @@ impl App {
                     if self.build.is_some() {
                         self.note = "Wait for the current task to finish".to_owned();
                     } else {
-                        match rom_storage::toggle(&self.folders) {
-                            Ok(true) => self.note = "ROMs moved to TF1 space".to_owned(),
-                            Ok(false) => self.note = "ROMs moved to system storage".to_owned(),
-                            Err(error) => {
-                                log::warn!("could not move ROMs: {error}");
-                                self.note = error;
-                            }
-                        }
-                        self.reload();
+                        let folders = self.folders.clone();
+                        let toward_shared = !rom_storage::uses_shared(&folders);
+                        let (send, receive) = mpsc::channel::<Result<bool, String>>();
+                        std::thread::spawn(move || {
+                            let _ = send.send(rom_storage::toggle(&folders));
+                        });
+                        self.migration = Some(Migration { toward_shared, started: Instant::now(), result: receive });
+                        self.note.clear();
                     }
                 }
                 2 => {
@@ -1025,6 +1064,13 @@ impl App {
             return self.menu.draw(canvas, &self.settings, &self.game, &self.profile, title);
         }
         canvas.fill([0.0, 0.0, width, height], rgba(menu::PANEL, 255));
+        if let Some(migration) = &self.migration {
+            let title = if migration.toward_shared { "Moving ROMs to TF1 space" } else { "Moving ROMs to system storage" };
+            let seconds = format!("{}s", migration.started.elapsed().as_secs());
+            let part = migration.started.elapsed().as_millis() as f32 % 1000.0 / 1000.0;
+            menu::bar(canvas, PANEL, title, part, ["This can take a minute or two. Keep the handheld on.", "", &seconds]);
+            return;
+        }
         if let Some(build) = &self.build {
             return self.draw_build(canvas, build);
         }
