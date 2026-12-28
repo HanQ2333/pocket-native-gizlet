@@ -224,7 +224,8 @@ normal build.
 - Build 0.7.5.3 fixes adding a game that carries an update while the ROM
   folder is on TF1: copying the update with `std::fs::copy` hit chmod's
   EPERM on exFAT. It now copies bytes only and renames the update into
-  place.
+  place. Re-adding Yokai Watch from its CIA succeeded with the rebuilt
+  `3dsrecomp`, restoring both game builds from the intact TF1 ROMs.
 
 For Gizlet OS, the engine's KMS init tries `/dev/dri/card0`, `card1` and
 `card2` and keeps the first with a usable GBM device and KMS resources.

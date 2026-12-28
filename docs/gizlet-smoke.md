@@ -185,6 +185,10 @@ The user then confirmed that NSMB2 starts and is playable on 0.1.5.
   found while re-adding NSMB2/Yokai Watch after a test interruption had
   left `.roms-restored` partial and their build folders missing; saves and
   all three TF1 ROM files were intact.
+- On 0.7.5.3-dev.19, selecting only `本体.cia` in Add games got through
+  `== copying its update` with the rebuilt `3dsrecomp`, then built
+  `title.so` and wrote `built.txt` 0.7.5 for `00040000000CF400`. Both games
+  were back in the Games list, with the ROMs still on TF1 and saves intact.
 
 ## Remaining manual checks
 
