@@ -47,6 +47,7 @@ mod profile;
 mod profiler;
 mod readahead;
 mod report;
+mod rom_storage;
 mod settings;
 pub use settings::drew_vulkan;
 mod sound;

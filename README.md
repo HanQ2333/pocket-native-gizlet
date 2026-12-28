@@ -13,8 +13,9 @@ This is an unofficial community Gizlet OS adaptation of
 upstream commit named in the release's `engine/SOURCE.txt`:
 `2799914381a9d576ce30abf5f305778b53e256cb`.
 
-**Current build: 0.7.5.1 — Simplified Chinese key-path UI, on-card game build,
-and game launch.** The launcher starts the upstream game manager, follows
+**Current build: 0.7.5.2 — Simplified Chinese key-path UI, on-card game build,
+game launch, and optional ROM storage on the TF1 user partition.** The
+launcher starts the upstream game manager, follows
 Pocket Native's `next` marker into a built game, and returns to the manager
 after the game ends. The manager, add games, common settings and launch
 messages use Simplified Chinese when `GIZLET_LANG` is `zh-CN`; deep and rare
@@ -68,6 +69,13 @@ in [UPSTREAM_README.md](UPSTREAM_README.md).
   view prefers `/media/tf2/roms`, then `/media/tf2`, and only then the old
   library-adjacent fallback. `POCKET_NATIVE_ROM_FOLDER` can override the
   default for a test run.
+- **ROM storage:** Settings → Storage → ROM storage switches the `roms`
+  folder between the normal library on the system data partition and this
+  app's `GIZLET_SHARED_DIR/roms` on the TF1 user partition. Switching moves
+  the existing ROM copies and links the folder without rebuilding a game.
+  Built `title.so`, saves, mods and settings stay on the system data
+  partition: TF1 user space is noexec, so the dynamically loaded
+  `title.so` must not move there.
 - **Out of scope for now:** handheld Store approval, custom power scripts,
   Download Play, and any changes to game/ROM data.
 - **Data:** the empty library and settings go under
@@ -85,7 +93,7 @@ an aarch64 Gizlet OS package only; there is no wasm32 build.
 
 The app has a public gizlet.io page through the GitHub-linked route, with the
 repository at `github.com/HanQ2333/pocket-native-gizlet` and the latest stable
-tag `v0.7.5.1`. It is not yet listed in the handheld Store; the Gizlet API
+tag `v0.7.5.2`. It is not yet listed in the handheld Store; the Gizlet API
 reports `visibility: published` and `visibility_reason: awaiting editorial
 approval`. [Gizlet's listing documentation](https://github.com/gizlet/gizlet/blob/main/docs/gizlet-toml.md#listing)
 describes listing as an editorial decision informed by likes and comments,
@@ -127,7 +135,7 @@ From the repository root:
 ```
 
 The package is written to
-`dist/dev.local.pocket-native-0.7.5.1-aarch64-unknown-linux-gnu-lite.gzl`.
+`dist/dev.local.pocket-native-0.7.5.2-aarch64-unknown-linux-gnu-lite.gzl`.
 `./scripts/dev.sh run` deliberately explains that this device-only app has no
 desktop window to run on the Mac.
 

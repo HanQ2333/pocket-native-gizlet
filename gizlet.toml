@@ -1,6 +1,6 @@
 id = "dev.local.pocket-native"
 name = "3DS 模拟器"
-version = "0.7.5.1"
+version = "0.7.5.2"
 kind = "app"
 category = "app"
 subcategories = ["utility"]

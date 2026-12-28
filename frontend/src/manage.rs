@@ -21,6 +21,7 @@ use crate::installed::{self, size_text, Found, Import, Installed};
 use crate::keyboard::{Keyboard, Outcome};
 use crate::menu::{self, Action, Menu, ACCENT, BIG, DIM, HEADER, HIGHLIGHT, SMALL, TEXT, WARNING};
 use crate::profile::{self, Profile, Under};
+use crate::rom_storage;
 use crate::settings::{self, Advanced, GameSettings, Settings};
 use crate::Typing;
 
@@ -300,7 +301,7 @@ const SETTINGS: [(&str, &str, Opens); 6] = [
     ("Controls", "Button mapping, sticks, shortcuts", Opens::Menu(menu::Page::Controls)),
     ("Graphics", "Graphics API, GPU driver, frame cap", Opens::Menu(menu::Page::Device)),
     ("Multiplayer", "Download Play, local wireless, rooms", Opens::Menu(menu::Page::Multiplayer)),
-    ("Storage", "ROM folder, logs, keys", Opens::Own(Page::Storage)),
+    ("Storage", "ROM folder, storage, logs, keys", Opens::Own(Page::Storage)),
     ("About", concat!("Pocket Native ", env!("CARGO_PKG_VERSION")), Opens::Own(Page::About)),
 ];
 
@@ -459,7 +460,7 @@ impl App {
             Page::Add => self.found.len() + ADDING.len(),
             Page::Settings => SETTINGS.len(),
             Page::Game | Page::Remove => self.choices().len(),
-            Page::Storage => 3,
+            Page::Storage => 4,
             Page::About => 1,
             Page::Browse => self.browser.rows.len(),
         }
@@ -878,6 +879,21 @@ impl App {
             Page::Storage if a => match on {
                 0 => self.browse(None),
                 1 => {
+                    if self.build.is_some() {
+                        self.note = "Wait for the current task to finish".to_owned();
+                    } else {
+                        match rom_storage::toggle(&self.folders) {
+                            Ok(true) => self.note = "ROMs moved to TF1 space".to_owned(),
+                            Ok(false) => self.note = "ROMs moved to system storage".to_owned(),
+                            Err(error) => {
+                                log::warn!("could not move ROMs: {error}");
+                                self.note = error;
+                            }
+                        }
+                        self.reload();
+                    }
+                }
+                2 => {
                     if let Some(id) = self.last_run() {
                         self.note = self.report(&id).to_owned();
                     }
@@ -1201,8 +1217,10 @@ impl App {
         let width = PANEL.0 as f32;
         let last = self.last_run().and_then(|id| self.games.iter().find(|game| game.id == id)).map_or("No game played yet".to_owned(), |game| named(canvas, game).to_owned());
         let keys = [self.rom_folder(), self.folders.root().to_owned()].iter().any(|place| place.join("aes_keys.txt").is_file());
+        let storage = if rom_storage::uses_shared(&self.folders) { "TF1 space" } else { "System" };
         let rows = [
             ("ROM folder", self.rom_folder().display().to_string(), "Where new games are looked for."),
+            ("ROM storage", storage.to_owned(), "Where added games' ROM files are kept. TF1 space is this app's shared folder on the card."),
             ("Save report", last, "The last game's logs in report.txt, in the Pocket Native folder, for a bug report."),
             ("Console keys", if keys { "Found" } else { "None" }.to_owned(), "Your console's aes_keys.txt in the ROM folder. Only encrypted games need it."),
         ];
@@ -1210,7 +1228,7 @@ impl App {
             option(canvas, 56.0 + index as f32 * 36.0, [8.0, width - 8.0], index == self.on(), name, value, DIM);
         }
         canvas.fill([0.0, 408.0, width, 409.0], rgba([32, 48, 72], 255));
-        for (line, text) in menu::wrap(canvas, SMALL, rows[self.on().min(2)].2, width - 40.0).iter().take(2).enumerate() {
+        for (line, text) in menu::wrap(canvas, SMALL, rows[self.on().min(rows.len() - 1)].2, width - 40.0).iter().take(2).enumerate() {
             canvas.text(SMALL, text, 20.0, 415.0 + line as f32 * 16.0, rgba(DIM, 255), false);
         }
     }

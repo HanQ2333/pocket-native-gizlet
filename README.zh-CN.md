@@ -12,7 +12,7 @@
 
 `2799914381a9d576ce30abf5f305778b53e256cb`。
 
-**当前构建：0.7.5.1 — 关键路径简体中文界面、掌机端游戏构建和游戏启动。** 启动器会打开上游游戏管理器，按照 Pocket Native 的 `next` 标记启动已经构建好的游戏，并在游戏结束后回到管理器。当 `GIZLET_LANG` 为 `zh-CN` 时，管理器、添加游戏、常用设置和启动消息显示简体中文；深层和少见设置仍保留英文。ROM、构建出的 `title.so`、存档等游戏数据保留在本机，不在安装包里。公开的 Gizlet 页面（尚未进入掌机商店）在 [gizlet.io/github.com/HanQ2333/pocket-native-gizlet](https://gizlet.io/github.com/HanQ2333/pocket-native-gizlet)。
+**当前构建：0.7.5.2 — 关键路径简体中文界面、掌机端游戏构建和游戏启动，以及可选的 TF1 用户空间 ROM 存储。** 启动器会打开上游游戏管理器，按照 Pocket Native 的 `next` 标记启动已经构建好的游戏，并在游戏结束后回到管理器。当 `GIZLET_LANG` 为 `zh-CN` 时，管理器、添加游戏、常用设置和启动消息显示简体中文；深层和少见设置仍保留英文。ROM、构建出的 `title.so`、存档等游戏数据保留在本机，不在安装包里。公开的 Gizlet 页面（尚未进入掌机商店）在 [gizlet.io/github.com/HanQ2333/pocket-native-gizlet](https://gizlet.io/github.com/HanQ2333/pocket-native-gizlet)。
 
 Gizlet 集成参考了提交 `662b75076cebcbc89ce2a69692c6822e8fbb6a76` 的 [gizlet/skill](https://github.com/gizlet/skill)，以及提交 `2aa028d433e6081083e9be1050f9df8d71a5d348` 的 [gizlet/gizlet](https://github.com/gizlet/gizlet)。上游原有的说明仍保留在 [UPSTREAM_README.md](UPSTREAM_README.md)。
 
@@ -32,6 +32,7 @@ Gizlet 集成参考了提交 `662b75076cebcbc89ce2a69692c6822e8fbb6a76` 的 [giz
 - **要验证的流程：** 安装本地 `.gzl`，从 Gizlet 启动器打开 Pocket Native，看到中文的 `游戏` / `添加游戏` / `设置` 管理器界面，从 ROM 文件夹添加 `.cia` / `.3ds`，启动游戏，游戏结束后回到管理器。在顶层管理器按 B 会退出到 Gizlet 启动器。
 - **汉化范围：** 管理器标签和列表、添加游戏、顶层设置、启动 / 构建状态，以及常用确认和退出文字。少见的设置说明、帮助句子和诊断信息保留英文。
 - **ROM 文件夹：** 设置中已保存的文件夹优先。否则“添加游戏”默认依次选择 `/media/tf2/roms`、`/media/tf2`，最后才使用原来与库相邻的备用路径。测试时可用 `POCKET_NATIVE_ROM_FOLDER` 覆盖默认值。
+- **ROM 存储位置：** 设置 → 存储 → ROM 存储位置可在系统数据分区的普通游戏库和 TF1 用户空间上本应用的 `GIZLET_SHARED_DIR/roms` 之间切换。切换会移动已有 ROM 文件并给目录重新建立链接，不需要重新构建游戏。构建出的 `title.so`、存档、模组和设置仍留在系统数据分区：TF1 用户空间以 noexec 挂载，动态加载的 `title.so` 不能移过去。
 - **暂不在范围内：** 掌机商店上架审核、自定义电源脚本、Download Play，以及对游戏 / ROM 数据的任何修改。
 - **数据：** 空库和设置位于 `$GIZLET_SAVE_DIR/library` 下；只读应用目录从不保存状态。安装包不包含 ROM、`title.so`、存档或用户数据。
 
@@ -41,7 +42,7 @@ Pocket Native 需要 3DS 重编译器、KMS/EGL 显示路径和掌机实体手�
 
 ## Gizlet 页面
 
-本应用通过 GitHub 关联路线拥有公开的 gizlet.io 页面：仓库为 `github.com/HanQ2333/pocket-native-gizlet`，最新 stable 标签为 `v0.7.5.1`。它尚未进入掌机商店；Gizlet API 当前报告 `visibility: published` 和 `visibility_reason: awaiting editorial approval`。[Gizlet 的 listing 文档](https://github.com/gizlet/gizlet/blob/main/docs/gizlet-toml.md#listing) 说明这是结合点赞和评论进行的编辑挑选，没有写明数值门槛或申请入口。
+本应用通过 GitHub 关联路线拥有公开的 gizlet.io 页面：仓库为 `github.com/HanQ2333/pocket-native-gizlet`，最新 stable 标签为 `v0.7.5.2`。它尚未进入掌机商店；Gizlet API 当前报告 `visibility: published` 和 `visibility_reason: awaiting editorial approval`。[Gizlet 的 listing 文档](https://github.com/gizlet/gizlet/blob/main/docs/gizlet-toml.md#listing) 说明这是结合点赞和评论进行的编辑挑选，没有写明数值门槛或申请入口。
 
 `.github/workflows/store-ci.yml` 负责构建安装包并把 `dist/*.gzl` 交给共享的 Store 工作流：推送到 `main` 生成开发版，推送 `v<version>` 生成稳定版。项目没有 `hosted` 字段，也不需要创建 hosted gizlet。
 
@@ -67,7 +68,7 @@ Pocket Native 需要 3DS 重编译器、KMS/EGL 显示路径和掌机实体手�
 ./scripts/dev.sh package
 ```
 
-安装包会写到 `dist/dev.local.pocket-native-0.7.5.1-aarch64-unknown-linux-gnu-lite.gzl`。`./scripts/dev.sh run` 会说明这是纯设备应用，在 Mac 上没有桌面窗口可运行。
+安装包会写到 `dist/dev.local.pocket-native-0.7.5.2-aarch64-unknown-linux-gnu-lite.gzl`。`./scripts/dev.sh run` 会说明这是纯设备应用，在 Mac 上没有桌面窗口可运行。
 
 只修改了 `gizlet/launch.c` 或打包文件时，可用 `SKIP_RUST_BUILD=1 ./scripts/dev.sh package` 复用已有 release 引擎二进制。正常打包仍会用 Cargo 重新编译上游源码。
 
