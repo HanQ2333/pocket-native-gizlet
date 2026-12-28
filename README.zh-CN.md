@@ -100,7 +100,7 @@ python tools/bake_font.py assets/fonts/NotoSansSC.ttf assets/fonts/menu.font fro
 - 0.7.5 显示关键路径中文界面。从真实掌机通过离屏路径在 640×480 和 1024×768 捕获的画面显示所有中文字形、游戏列表和设置。使用新建的设置文件时，添加游戏显示 `/media/tf2/roms`。应用用户（UID 20001）可以列出并读取 `/media/tf2/roms` 和 CIA；它不能写入那里，但添加游戏会复制到应用库中，所以没有问题。
 - 0.7.5.1 把第二张商店截图换成当前运行中 NSMB2 的直接 640×480 DRM/KMS 捕获（放大到 1024×768），把发布名称改成 `3DS 模拟器`，并加入掌机商店提示。捕获是通过一个小 libdrm 辅助程序读取活动的扫描输出帧缓冲完成的。
 - 0.7.5.2 增加设置 → 存储 → ROM 存储位置。在 RG35XX Plus 上，这个选项通过链接把 1.2GB 的 `roms` 文件夹移到 TF1 用户空间上本应用的 `GIZLET_SHARED_DIR/roms`，让 4GB 系统数据分区的可用空间从 2.1GB 增加到 3.3GB。两款已安装游戏仍在游戏列表；Yokai Watch 能从移动后的 ROM 启动，强制重新编译 NSMB2 也能在 ROM 位于 TF1 时完成。`title.so`、存档和设置留在系统分区。交叉编译的 `rom_storage` 单元测试也在掌机上通过。
-- 移动在后台线程中运行：带经过秒数的进度画面保持响应，完成后存储页会返回并显示成功提示。
+- 移动在后台线程中运行：带百分比进度条的进度画面保持响应，完成后存储页会返回并显示成功提示。图片纹理编号现在跟随像素内容，因此切换标签页不会再让上一行的图标留在游戏上。
 
 对 Gizlet OS，引擎的 KMS 初始化会尝试 `/dev/dri/card0`、`card1`、`card2`，选择第一个有可用 GBM 设备和 KMS 资源的节点。Gizlet 的 RG35XX 将 GPU 放在 `card0`、DSI 显示控制器放在 `card1`，所以必须扫描。这个应用还为自身的引擎启动请求稳定的 Mesa/Panfrost 栈（`GIZLET_GPU_DRIVER=mesa`）：实验性 G31 栈会拒绝引擎的某个 GLES 着色器。应用优先选择 Gizlet 的 `gizlet-vpad/` 手柄，因为在 Gizlet 沙箱中原始 H700 输入节点仅 root 可访问。
 

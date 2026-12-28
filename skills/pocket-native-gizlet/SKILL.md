@@ -82,6 +82,9 @@ Read `README.md` for logs. Do not put SSH passwords or tokens in the repo.
   bytes, write a `.part` and rename. TF1 is noexec, so never move
   `title.so` there. The 1.2GB move runs in a worker thread; do not do it
   on the UI thread or the screen freezes while copying.
+- `font.rs` `picture` ids are content-hashed. The overlay keeps picture
+  textures by id and skips re-uploading a reused size, so an id based on the
+  list row made the Games icon leak into the Add games icon.
 - After changing `i18n.rs`, rebuild the atlas:
 
   ```sh

@@ -217,8 +217,10 @@ normal build.
   the moved ROM, and a forced NSMB2 recompile completed with its ROM still
   on TF1. `title.so`, saves and settings stayed on the system partition.
   The cross-compiled `rom_storage` unit test also passed on the handheld.
-  The move runs in a background thread: a progress screen with elapsed
-  seconds stays responsive, then Storage returns with a success note.
+  The move runs in a background thread: a progress screen with a percentage
+  bar stays responsive, then Storage returns with a success note. Picture
+  texture ids now follow pixel content, so switching tabs cannot leave the
+  previous row's icon on a game.
 
 For Gizlet OS, the engine's KMS init tries `/dev/dri/card0`, `card1` and
 `card2` and keeps the first with a usable GBM device and KMS resources.

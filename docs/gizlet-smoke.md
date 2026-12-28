@@ -168,11 +168,16 @@ The user then confirmed that NSMB2 starts and is playable on 0.1.5.
   0.7.5 and Up to date.
 - The first 0.7.5.2 build moved ROMs synchronously on the UI thread; the
   owner reported the whole screen frozen for the 1.2GB copy. The move now
-  runs in a worker thread while the UI draws a progress screen with
-  elapsed seconds and a moving bar. On 0.7.5.2-dev.12, a TF1-to-system
-  move showed 1s, 21s and 48s frames before returning to Storage with
-  `ROM 已移回系统分区`; a system-to-TF1 move then returned with
+  runs in a worker thread while the UI draws a progress screen. On
+  0.7.5.2-dev.15, a TF1-to-system move showed `2%` after one second and
+  `45%` after five seconds, then returned to Storage with
+  `ROM 已移回系统分区`; a system-to-TF1 move returned with
   `ROM 已移到 TF1 用户空间`. Both finished in about two to three minutes.
+- The icon cache bug reported earlier came from the overlay keeping picture
+  textures by row index and 48x48 size. The Games page's first row cached
+  Mario's icon; the Add games page's first row (Yokai Watch) then reused
+  that id without uploading its own pixels. The picture id now hashes the
+  tag, size, pixels and filtering, so a changed icon gets a new texture.
 
 ## Remaining manual checks
 

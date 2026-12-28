@@ -1,7 +1,9 @@
 //! the menu's text, from the atlas tools/bake_font.py makes, and the overlay
 //! it is drawn into.
 
+use std::collections::hash_map::DefaultHasher;
 use std::collections::HashMap;
+use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
 use zakuro_gpu::{Overlay, OverlayMesh, OverlayTexture, OverlayVertex};
@@ -99,6 +101,17 @@ pub struct Canvas<'a> {
     pictures: Vec<(OverlayTexture, OverlayMesh)>,
 }
 
+/// the overlay's texture id for one picture's content. `tag` separates
+/// pictures the same image may stand for in different places.
+fn picture_id(tag: u64, size: [u32; 2], pixels: &[u8], linear: bool) -> u64 {
+    let mut hash = DefaultHasher::new();
+    tag.hash(&mut hash);
+    size.hash(&mut hash);
+    pixels.hash(&mut hash);
+    linear.hash(&mut hash);
+    LOGO_ID + 1 + (hash.finish() & 0x7fff_ffff_ffff_ffff)
+}
+
 fn quad(mesh: &mut OverlayMesh, [left, top, right, bottom]: [f32; 4], [u0, v0, u1, v1]: [f32; 4], color: [u8; 4]) {
     let first = mesh.vertices.len() as u32;
     for (position, uv) in [([left, top], [u0, v0]), ([right, top], [u1, v0]), ([right, bottom], [u1, v1]), ([left, bottom], [u0, v1])] {
@@ -184,13 +197,15 @@ impl<'a> Canvas<'a> {
         quad(mesh, [x, y, x + width, y + height], [0.0, 0.0, 1.0, 1.0], color);
     }
 
-    /// an RGBA picture of the size given over the area, id its own among the
-    /// pictures drawn.
+    /// an RGBA picture of the size given over the area. The overlay keeps
+    /// textures by id and only uploads a reused id once, so the id has to
+    /// follow the pixels rather than just a list row: switching from a
+    /// game's icon to a different one in the same row must get a new tile.
     pub fn picture(&mut self, id: u64, size: [u32; 2], pixels: &[u8], area: [f32; 4]) {
-        let id = LOGO_ID + 1 + id;
+        let linear = !(area[2] - area[0]).round().rem_euclid(size[0] as f32).eq(&0.0);
+        let id = picture_id(id, size, pixels, linear);
         let mut mesh = OverlayMesh { texture: id, clip: self.boxes.clip, vertices: Vec::new(), indices: Vec::new() };
         quad(&mut mesh, area, [0.0, 0.0, 1.0, 1.0], [255; 4]);
-        let linear = !(area[2] - area[0]).round().rem_euclid(size[0] as f32).eq(&0.0);
         self.pictures.push((OverlayTexture { id, offset: None, size, pixels: pixels.to_vec(), linear }, mesh));
     }
 
@@ -234,5 +249,20 @@ impl<'a> Canvas<'a> {
             meshes.push(mesh);
         }
         Overlay { textures, meshes, free: Vec::new(), whole: false, bottom: false }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_picture_id_follows_the_pixels_not_only_its_row() {
+        let game = [0u8; 4 * 48 * 48];
+        let other = [255u8; 4 * 48 * 48];
+        let first = picture_id(0, [48, 48], &game, false);
+        assert_eq!(first, picture_id(0, [48, 48], &game, false));
+        assert_ne!(first, picture_id(0, [48, 48], &other, false));
+        assert_ne!(first, picture_id(0, [48, 48], &game, true));
     }
 }
