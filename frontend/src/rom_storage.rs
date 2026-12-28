@@ -8,6 +8,7 @@
 
 use std::ffi::OsString;
 use std::fs;
+use std::io;
 use std::path::{Path, PathBuf};
 
 use zakuro_core::folders::Folders;
@@ -68,7 +69,19 @@ fn copy_item(from: &Path, to: &Path) -> Result<(), String> {
         part.push(to.file_name().unwrap_or_default());
         part.push(".part");
         let part = to.with_file_name(part);
-        fs::copy(from, &part).map_err(|error| failed("could not copy a ROM to the TF1 user space", error))?;
+        // `std::fs::copy` also copies the source's permission bits. Gizlet's
+        // exFAT TF1 space refuses chmod with EPERM, so write the bytes and
+        // let the shared mount's own ownership/mode policy apply instead.
+        let copied = (|| -> io::Result<()> {
+            let mut source = fs::File::open(from)?;
+            let mut target = fs::File::create(&part)?;
+            io::copy(&mut source, &mut target)?;
+            Ok(())
+        })();
+        if let Err(error) = copied {
+            let _ = fs::remove_file(&part);
+            return Err(failed("could not copy a ROM to the TF1 user space", error));
+        }
         if let Err(error) = fs::rename(&part, to) {
             let _ = fs::remove_file(&part);
             return Err(failed("could not finish a ROM copy", error));
