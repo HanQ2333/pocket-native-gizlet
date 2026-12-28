@@ -99,6 +99,7 @@ python tools/bake_font.py assets/fonts/NotoSansSC.ttf assets/fonts/menu.font fro
 - 用户随后确认管理器工作，并通过上游 `3dsrecomp add` 路径安装了 NSMB2。在 0.1.3 中按 Play 会退出到启动器，因为管理器写 `library/engine/next` 后以状态 4 退出，而旧启动器没有循环去继续。版本 **0.1.4** 加上了管理器 → 游戏 → 管理器的循环，并打包了重编译工具；但 glibc 暴露了就地路径构造中 `snprintf` 重叠的问题。版本 **0.1.5** 修复了每游戏数据路径。用户随后确认 NSMB2 在 RG35XX Plus 上可以启动并游玩。
 - 0.7.5 显示关键路径中文界面。从真实掌机通过离屏路径在 640×480 和 1024×768 捕获的画面显示所有中文字形、游戏列表和设置。使用新建的设置文件时，添加游戏显示 `/media/tf2/roms`。应用用户（UID 20001）可以列出并读取 `/media/tf2/roms` 和 CIA；它不能写入那里，但添加游戏会复制到应用库中，所以没有问题。
 - 0.7.5.1 把第二张商店截图换成当前运行中 NSMB2 的直接 640×480 DRM/KMS 捕获（放大到 1024×768），把发布名称改成 `3DS 模拟器`，并加入掌机商店提示。捕获是通过一个小 libdrm 辅助程序读取活动的扫描输出帧缓冲完成的。
+- 0.7.5.2 增加设置 → 存储 → ROM 存储位置。在 RG35XX Plus 上，这个选项通过链接把 1.2GB 的 `roms` 文件夹移到 TF1 用户空间上本应用的 `GIZLET_SHARED_DIR/roms`，让 4GB 系统数据分区的可用空间从 2.1GB 增加到 3.3GB。两款已安装游戏仍在游戏列表；Yokai Watch 能从移动后的 ROM 启动，强制重新编译 NSMB2 也能在 ROM 位于 TF1 时完成。`title.so`、存档和设置留在系统分区。交叉编译的 `rom_storage` 单元测试也在掌机上通过。
 
 对 Gizlet OS，引擎的 KMS 初始化会尝试 `/dev/dri/card0`、`card1`、`card2`，选择第一个有可用 GBM 设备和 KMS 资源的节点。Gizlet 的 RG35XX 将 GPU 放在 `card0`、DSI 显示控制器放在 `card1`，所以必须扫描。这个应用还为自身的引擎启动请求稳定的 Mesa/Panfrost 栈（`GIZLET_GPU_DRIVER=mesa`）：实验性 G31 栈会拒绝引擎的某个 GLES 着色器。应用优先选择 Gizlet 的 `gizlet-vpad/` 手柄，因为在 Gizlet 沙箱中原始 H700 输入节点仅 root 可访问。
 

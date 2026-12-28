@@ -47,7 +47,7 @@ larger UI refactor.
 | KMS | `engine/gpu/src/raster/gles/display.rs` | Scan `card0`, `card1`, `card2` for usable KMS/GBM; Gizlet's DSI is card1 |
 | Pad | `frontend/src/input.rs` | Prefer `gizlet-vpad/`, accept `Microsoft X-Box 360 pad` |
 | Chinese | `frontend/src/i18n.rs`, `frontend/src/font.rs`, `assets/fonts/menu.font`, `assets/fonts/NotoSansSC*` | Localize both measure and draw; key-path strings only |
-| Folder | `frontend/src/installed.rs`, `frontend/src/manage.rs` | Default `/media/tf2/roms`; saved folder wins |
+| Folder | `frontend/src/installed.rs`, `frontend/src/manage.rs`, `frontend/src/rom_storage.rs` | Default `/media/tf2/roms`; saved folder wins; optional TF1 `GIZLET_SHARED_DIR/roms` with `title.so` staying on p3 |
 | Launcher | `gizlet/launch.c` | Manager status 4 → `next` → game; status 3 reset; return to manager; Mesa override; symlinks per mount |
 | Gizlet package | `gizlet.toml`, `scripts/`, `store/`, `assets/logo/`, `vendor/` | Gizlet-facing metadata, build scripts, art, tools |
 | Store | `.github/workflows/store-ci.yml` | GitHub-linked Store route only; no `hosted` field |

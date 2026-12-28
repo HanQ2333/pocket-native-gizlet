@@ -209,6 +209,14 @@ normal build.
   1024x768), renames the listing to `3DS 模拟器`, and adds the handheld
   Store notice. The capture read the active scanout framebuffer through a
   small libdrm helper.
+- Build 0.7.5.2 adds Settings → Storage → ROM storage. On the RG35XX Plus
+  this moved the 1.2GB `roms` folder into the app's
+  `GIZLET_SHARED_DIR/roms` on the TF1 user partition through a symlink,
+  raising free space on the 4GB system data partition from 2.1GB to
+  3.3GB. Both installed games remained listed, Yokai Watch launched from
+  the moved ROM, and a forced NSMB2 recompile completed with its ROM still
+  on TF1. `title.so`, saves and settings stayed on the system partition.
+  The cross-compiled `rom_storage` unit test also passed on the handheld.
 
 For Gizlet OS, the engine's KMS init tries `/dev/dri/card0`, `card1` and
 `card2` and keeps the first with a usable GBM device and KMS resources.

@@ -138,6 +138,35 @@ The user then confirmed that NSMB2 starts and is playable on 0.1.5.
   handheld Store listing is an editorial decision informed by likes and
   comments, with no documented numeric threshold or application form.
 
+## 0.7.5.2: ROM storage in TF1 user space
+
+- On this four-partition TF1 card, p3 is a 4GB ext4 system data partition
+  mounted at `/var/lib/gizlet`, and p4 is a 26GB exFAT user partition
+  mounted at `/media/tf1`. The Pocket Native library was entirely on p3
+  (`library/roms` was 1.2GB); p4 had about 40MB used.
+- Settings → Storage → ROM storage switches `library/roms` between its
+  normal directory and a symlink to this app's `GIZLET_SHARED_DIR/roms`.
+  The app writes only to its own TF1 shared directory; `/media/tf1` stays
+  read-only and noexec for it. Only ROMs move. `games/title.so`, saves,
+  mods and settings stay on p3 because `title.so` is loaded with dlopen.
+- The first real move failed with `Operation not permitted`: Rust's
+  `std::fs::copy` also tries to copy source permission bits, and chmod on
+  this exFAT shared mount is EPERM. `rom_storage.rs` now writes bytes with
+  `File::create` plus `std::io::copy`, stages a `.part` file and renames it.
+  The aarch64 unit test for moving the folder to TF1 and back passed on the
+  handheld.
+- Moving the real 1.2GB folder with the controller left
+  `library/roms -> /media/tf1/shared/dev.local.pocket-native/roms`; the
+  three ROM/update files were on p4 and p3 free space rose from 2.1GB to
+  3.3GB. Both games stayed in the Games list with unchanged sizes.
+  Yokai Watch launched from the TF1-resident ROM through its LEVEL-5
+  startup logo and ran at about 30 fps.
+- To exercise a rebuild, its NSMB2 `games/.../built.txt` was temporarily
+  changed to `0.7.4`; choosing Update all then produced a new
+  `title.so` (mtime 00:46:02), wrote `built.txt` back to `0.7.5`, and left
+  the ROM symlink on TF1. The app then returned to the NSMB2 page showing
+  0.7.5 and Up to date.
+
 ## Remaining manual checks
 
 1. Exit the in-game menu and confirm it returns to the Pocket Native manager.
