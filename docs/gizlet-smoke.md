@@ -16,7 +16,7 @@ on-device game build/play check.
 - Rust: 1.101.0, target `aarch64-unknown-linux-gnu`
 - Zig: 0.17.1
 - Source: Pocket Native commit `2799914381a9d576ce30abf5f305778b53e256cb`
-- Package: `dev.local.pocket-native-0.7.5.2-aarch64-unknown-linux-gnu-lite.gzl`
+- Package: `dev.local.pocket-native-0.7.5.3-aarch64-unknown-linux-gnu-lite.gzl`
 
 The rebuilt engine was stripped by Cargo and has `libc.so.6` and
 `libm.so.6` as its only DT_NEEDED libraries. It loads EGL/GLES, GBM and SDL2
@@ -178,6 +178,13 @@ The user then confirmed that NSMB2 starts and is playable on 0.1.5.
   Mario's icon; the Add games page's first row (Yokai Watch) then reused
   that id without uploading its own pixels. The picture id now hashes the
   tag, size, pixels and filtering, so a changed icon gets a new texture.
+- Build 0.7.5.3 fixes adding a game carrying an update while `roms` is on
+  TF1. The updater's `std::fs::copy(update, part)` again hit exFAT chmod's
+  EPERM at `...update.3ds.part`. `kit.rs` now copies bytes with
+  `File::create` and `std::io::copy` and renames the result. This was
+  found while re-adding NSMB2/Yokai Watch after a test interruption had
+  left `.roms-restored` partial and their build folders missing; saves and
+  all three TF1 ROM files were intact.
 
 ## Remaining manual checks
 

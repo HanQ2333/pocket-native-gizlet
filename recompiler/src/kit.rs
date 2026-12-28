@@ -406,7 +406,16 @@ fn put_update(update: &Path, rom: &Path, say: &dyn Fn(String)) -> Result<(), Str
     let (beside, part) = (rom.with_extension("update.3ds"), rom.with_extension("update.3ds.part"));
     if update != beside {
         say("== copying its update".to_owned());
-        std::fs::copy(update, &part).map_err(|e| format!("{}, {e}", part.display()))?;
+        // Like the ROM folder, the update may be on Gizlet's exFAT TF1 user
+        // space, where copying a source's permission bits with fs::copy is
+        // EPERM. Copy bytes only.
+        let copied = (|| -> std::io::Result<()> {
+            let mut source = std::fs::File::open(update)?;
+            let mut target = std::fs::File::create(&part)?;
+            std::io::copy(&mut source, &mut target)?;
+            Ok(())
+        })();
+        copied.map_err(|e| format!("{}, {e}", part.display()))?;
         std::fs::rename(&part, &beside).map_err(|e| format!("{}, {e}", beside.display()))?;
     }
     Ok(())

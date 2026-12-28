@@ -13,7 +13,7 @@ This is an unofficial community Gizlet OS adaptation of
 upstream commit named in the release's `engine/SOURCE.txt`:
 `2799914381a9d576ce30abf5f305778b53e256cb`.
 
-**Current build: 0.7.5.2 — Simplified Chinese key-path UI, on-card game build,
+**Current build: 0.7.5.3 — Simplified Chinese key-path UI, on-card game build,
 game launch, and optional ROM storage on the TF1 user partition.** The
 launcher starts the upstream game manager, follows
 Pocket Native's `next` marker into a built game, and returns to the manager
@@ -93,7 +93,7 @@ an aarch64 Gizlet OS package only; there is no wasm32 build.
 
 The app has a public gizlet.io page through the GitHub-linked route, with the
 repository at `github.com/HanQ2333/pocket-native-gizlet` and the latest stable
-tag `v0.7.5.2`. It is not yet listed in the handheld Store; the Gizlet API
+tag `v0.7.5.3`. It is not yet listed in the handheld Store; the Gizlet API
 reports `visibility: published` and `visibility_reason: awaiting editorial
 approval`. [Gizlet's listing documentation](https://github.com/gizlet/gizlet/blob/main/docs/gizlet-toml.md#listing)
 describes listing as an editorial decision informed by likes and comments,
@@ -135,7 +135,7 @@ From the repository root:
 ```
 
 The package is written to
-`dist/dev.local.pocket-native-0.7.5.2-aarch64-unknown-linux-gnu-lite.gzl`.
+`dist/dev.local.pocket-native-0.7.5.3-aarch64-unknown-linux-gnu-lite.gzl`.
 `./scripts/dev.sh run` deliberately explains that this device-only app has no
 desktop window to run on the Mac.
 
@@ -221,6 +221,10 @@ normal build.
   bar stays responsive, then Storage returns with a success note. Picture
   texture ids now follow pixel content, so switching tabs cannot leave the
   previous row's icon on a game.
+- Build 0.7.5.3 fixes adding a game that carries an update while the ROM
+  folder is on TF1: copying the update with `std::fs::copy` hit chmod's
+  EPERM on exFAT. It now copies bytes only and renames the update into
+  place.
 
 For Gizlet OS, the engine's KMS init tries `/dev/dri/card0`, `card1` and
 `card2` and keeps the first with a usable GBM device and KMS resources.
