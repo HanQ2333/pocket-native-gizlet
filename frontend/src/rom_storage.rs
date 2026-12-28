@@ -8,8 +8,9 @@
 
 use std::ffi::OsString;
 use std::fs;
-use std::io;
+use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use zakuro_core::folders::Folders;
 
@@ -24,15 +25,30 @@ pub fn uses_shared(folders: &Folders) -> bool {
     fs::symlink_metadata(folders.roms()).is_ok_and(|meta| meta.file_type().is_symlink())
 }
 
+fn path_size(path: &Path) -> u64 {
+    let Ok(meta) = fs::metadata(path) else { return 0 };
+    if meta.is_dir() {
+        fs::read_dir(path).into_iter().flatten().flatten().map(|entry| path_size(&entry.path())).sum()
+    } else {
+        meta.len()
+    }
+}
+
+/// The number of ROM bytes to copy, for the moving progress bar.
+pub fn bytes(folders: &Folders) -> u64 {
+    path_size(&folders.roms())
+}
+
 /// Toggle between the system data partition and the TF1 user space.
-/// Returns whether the ROMs are now on the TF1 user space.
-pub fn toggle(folders: &Folders) -> Result<bool, String> {
+/// Returns whether the ROMs are now on the TF1 user space and records the
+/// bytes copied so far in `progress`.
+pub fn toggle_with_progress(folders: &Folders, progress: &AtomicU64) -> Result<bool, String> {
     if uses_shared(folders) {
-        move_to_system(folders)?;
+        move_to_system(folders, progress)?;
         Ok(false)
     } else {
         let target = shared_target().ok_or_else(|| "TF1 shared space is not available".to_owned())?;
-        move_to_shared(folders, &target)?;
+        move_to_shared(folders, &target, progress)?;
         Ok(true)
     }
 }
@@ -42,22 +58,22 @@ fn failed(what: &str, error: std::io::Error) -> String {
 }
 
 /// Copy everything in `from` into `to`, overwriting existing same-named files.
-fn copy_contents(from: &Path, to: &Path) -> Result<(), String> {
+fn copy_contents(from: &Path, to: &Path, progress: &AtomicU64) -> Result<(), String> {
     fs::create_dir_all(to).map_err(|error| failed("could not create the TF1 ROM folder", error))?;
     for entry in fs::read_dir(from).map_err(|error| failed("could not read the ROM folder", error))? {
         let entry = entry.map_err(|error| failed("could not read the ROM folder", error))?;
-        copy_item(&entry.path(), &to.join(entry.file_name()))?;
+        copy_item(&entry.path(), &to.join(entry.file_name()), progress)?;
     }
     Ok(())
 }
 
-fn copy_item(from: &Path, to: &Path) -> Result<(), String> {
+fn copy_item(from: &Path, to: &Path, progress: &AtomicU64) -> Result<(), String> {
     let meta = fs::symlink_metadata(from).map_err(|error| failed("could not read a ROM file", error))?;
     if meta.is_dir() {
         fs::create_dir_all(to).map_err(|error| failed("could not create a ROM folder", error))?;
         for entry in fs::read_dir(from).map_err(|error| failed("could not read a ROM folder", error))? {
             let entry = entry.map_err(|error| failed("could not read a ROM folder", error))?;
-            copy_item(&entry.path(), &to.join(entry.file_name()))?;
+            copy_item(&entry.path(), &to.join(entry.file_name()), progress)?;
         }
     } else if meta.is_file() {
         if let Some(parent) = to.parent() {
@@ -75,7 +91,15 @@ fn copy_item(from: &Path, to: &Path) -> Result<(), String> {
         let copied = (|| -> io::Result<()> {
             let mut source = fs::File::open(from)?;
             let mut target = fs::File::create(&part)?;
-            io::copy(&mut source, &mut target)?;
+            let mut buffer = [0u8; 256 << 10];
+            loop {
+                let count = source.read(&mut buffer)?;
+                if count == 0 {
+                    break;
+                }
+                target.write_all(&buffer[..count])?;
+                progress.fetch_add(count as u64, Ordering::Relaxed);
+            }
             Ok(())
         })();
         if let Err(error) = copied {
@@ -92,7 +116,7 @@ fn copy_item(from: &Path, to: &Path) -> Result<(), String> {
     Ok(())
 }
 
-fn move_to_shared(folders: &Folders, target: &Path) -> Result<(), String> {
+fn move_to_shared(folders: &Folders, target: &Path, progress: &AtomicU64) -> Result<(), String> {
     let roms = folders.roms();
     let meta = fs::symlink_metadata(&roms).map_err(|error| failed("could not read the ROM folder", error))?;
     if meta.file_type().is_symlink() {
@@ -101,7 +125,7 @@ fn move_to_shared(folders: &Folders, target: &Path) -> Result<(), String> {
     if !meta.is_dir() {
         return Err(format!("{} is not a directory", roms.display()));
     }
-    copy_contents(&roms, target)?;
+    copy_contents(&roms, target, progress)?;
     fs::remove_dir_all(&roms).map_err(|error| failed("could not clear the old ROM folder", error))?;
     #[cfg(unix)]
     {
@@ -113,7 +137,7 @@ fn move_to_shared(folders: &Folders, target: &Path) -> Result<(), String> {
     }
 }
 
-fn move_to_system(folders: &Folders) -> Result<(), String> {
+fn move_to_system(folders: &Folders, progress: &AtomicU64) -> Result<(), String> {
     let roms = folders.roms();
     let link = fs::read_link(&roms).map_err(|error| failed("could not read the TF1 ROM link", error))?;
     let target = if link.is_absolute() { link } else { roms.parent().unwrap_or(&roms).join(link) };
@@ -124,7 +148,7 @@ fn move_to_system(folders: &Folders) -> Result<(), String> {
     if restored.exists() {
         fs::remove_dir_all(&restored).map_err(|error| failed("could not clear an old ROM restore", error))?;
     }
-    copy_contents(&target, &restored)?;
+    copy_contents(&target, &restored, progress)?;
     if let Err(error) = fs::remove_file(&roms) {
         let _ = fs::remove_dir_all(&restored);
         return Err(failed("could not remove the TF1 ROM link", error));
@@ -153,15 +177,20 @@ mod tests {
         fs::create_dir_all(folders.roms()).unwrap();
         fs::write(folders.rom("0004000000AA0100"), b"base").unwrap();
         fs::write(folders.roms().join("0004000000AA0100.update.3ds"), b"update").unwrap();
+        assert_eq!(bytes(&folders), 10);
 
         let target = dir.join("shared/roms");
-        move_to_shared(&folders, &target).unwrap();
+        let progress = AtomicU64::new(0);
+        move_to_shared(&folders, &target, &progress).unwrap();
         assert!(uses_shared(&folders));
+        assert_eq!(progress.load(std::sync::atomic::Ordering::Relaxed), 10);
         assert_eq!(fs::read(folders.rom("0004000000AA0100")).unwrap(), b"base");
         assert_eq!(fs::read(target.join("0004000000AA0100.update.3ds")).unwrap(), b"update");
 
-        move_to_system(&folders).unwrap();
+        let progress = AtomicU64::new(0);
+        move_to_system(&folders, &progress).unwrap();
         assert!(!uses_shared(&folders));
+        assert_eq!(progress.load(std::sync::atomic::Ordering::Relaxed), 10);
         assert!(folders.roms().is_dir());
         assert_eq!(fs::read(folders.rom("0004000000AA0100")).unwrap(), b"base");
         assert!(!target.exists());

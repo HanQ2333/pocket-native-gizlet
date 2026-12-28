@@ -269,7 +269,8 @@ enum Page {
 /// a ROM move going on in the background, while the menu stays responsive.
 struct Migration {
     toward_shared: bool,
-    started: Instant,
+    progress: Arc<std::sync::atomic::AtomicU64>,
+    total: u64,
     result: Receiver<Result<bool, String>>,
 }
 
@@ -924,11 +925,14 @@ impl App {
                     } else {
                         let folders = self.folders.clone();
                         let toward_shared = !rom_storage::uses_shared(&folders);
+                        let total = rom_storage::bytes(&folders);
+                        let progress = Arc::new(std::sync::atomic::AtomicU64::new(0));
+                        let report = progress.clone();
                         let (send, receive) = mpsc::channel::<Result<bool, String>>();
                         std::thread::spawn(move || {
-                            let _ = send.send(rom_storage::toggle(&folders));
+                            let _ = send.send(rom_storage::toggle_with_progress(&folders, &report));
                         });
-                        self.migration = Some(Migration { toward_shared, started: Instant::now(), result: receive });
+                        self.migration = Some(Migration { toward_shared, progress, total, result: receive });
                         self.note.clear();
                     }
                 }
@@ -1066,9 +1070,10 @@ impl App {
         canvas.fill([0.0, 0.0, width, height], rgba(menu::PANEL, 255));
         if let Some(migration) = &self.migration {
             let title = if migration.toward_shared { "Moving ROMs to TF1 space" } else { "Moving ROMs to system storage" };
-            let seconds = format!("{}s", migration.started.elapsed().as_secs());
-            let part = migration.started.elapsed().as_millis() as f32 % 1000.0 / 1000.0;
-            menu::bar(canvas, PANEL, title, part, ["This can take a minute or two. Keep the handheld on.", "", &seconds]);
+            let done = migration.progress.load(std::sync::atomic::Ordering::Relaxed);
+            let percent = if migration.total == 0 { 0 } else { (done.min(migration.total) * 100 / migration.total).min(99) as u32 };
+            let title = format!("{} · {percent}%", crate::i18n::text(title));
+            menu::bar(canvas, PANEL, &title, percent as f32 / 100.0, ["This can take a minute or two. Keep the handheld on.", "", ""]);
             return;
         }
         if let Some(build) = &self.build {
