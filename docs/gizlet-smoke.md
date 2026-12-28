@@ -166,6 +166,13 @@ The user then confirmed that NSMB2 starts and is playable on 0.1.5.
   `title.so` (mtime 00:46:02), wrote `built.txt` back to `0.7.5`, and left
   the ROM symlink on TF1. The app then returned to the NSMB2 page showing
   0.7.5 and Up to date.
+- The first 0.7.5.2 build moved ROMs synchronously on the UI thread; the
+  owner reported the whole screen frozen for the 1.2GB copy. The move now
+  runs in a worker thread while the UI draws a progress screen with
+  elapsed seconds and a moving bar. On 0.7.5.2-dev.12, a TF1-to-system
+  move showed 1s, 21s and 48s frames before returning to Storage with
+  `ROM 已移回系统分区`; a system-to-TF1 move then returned with
+  `ROM 已移到 TF1 用户空间`. Both finished in about two to three minutes.
 
 ## Remaining manual checks
 

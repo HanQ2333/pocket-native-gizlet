@@ -80,7 +80,8 @@ Read `README.md` for logs. Do not put SSH passwords or tokens in the repo.
   user partition and leaves `games/title.so`, saves and settings on p3.
   Do not use `std::fs::copy` there: exFAT chmod is EPERM. Copy only the
   bytes, write a `.part` and rename. TF1 is noexec, so never move
-  `title.so` there.
+  `title.so` there. The 1.2GB move runs in a worker thread; do not do it
+  on the UI thread or the screen freezes while copying.
 - After changing `i18n.rs`, rebuild the atlas:
 
   ```sh
