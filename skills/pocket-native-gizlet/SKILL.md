@@ -32,7 +32,7 @@ export PYTHON=/path/to/python3
 ```
 
 Output: `dist/dev.local.pocket-native-<version>-aarch64-unknown-linux-gnu-lite.gzl`.
-The checked-in version is `0.7.5.3`: upstream 0.7.5 plus a packaging revision.
+The checked-in version is `0.7.5.4`: upstream 0.7.5 plus a packaging revision.
 `SKIP_RUST_BUILD=1 ./scripts/dev.sh package` only repacks when the Rust binary
 has not changed. `scripts/verify.py` checks the package, source version and
 Chinese font glyph coverage.

@@ -12,7 +12,7 @@
 
 `2799914381a9d576ce30abf5f305778b53e256cb`。
 
-**当前构建：0.7.5.3 — 关键路径简体中文界面、掌机端游戏构建和游戏启动，以及可选的 TF1 用户空间 ROM 存储。** 启动器会打开上游游戏管理器，按照 Pocket Native 的 `next` 标记启动已经构建好的游戏，并在游戏结束后回到管理器。当 `GIZLET_LANG` 为 `zh-CN` 时，管理器、添加游戏、常用设置和启动消息显示简体中文；深层和少见设置仍保留英文。ROM、构建出的 `title.so`、存档等游戏数据保留在本机，不在安装包里。公开的 Gizlet 页面（尚未进入掌机商店）在 [gizlet.io/github.com/HanQ2333/pocket-native-gizlet](https://gizlet.io/github.com/HanQ2333/pocket-native-gizlet)。
+**当前构建：0.7.5.4 — 关键路径简体中文界面、掌机端游戏构建和游戏启动，以及可选的 TF1 用户空间 ROM 存储。** 启动器会打开上游游戏管理器，按照 Pocket Native 的 `next` 标记启动已经构建好的游戏，并在游戏结束后回到管理器。当 `GIZLET_LANG` 为 `zh-CN` 时，管理器、添加游戏、常用设置和启动消息显示简体中文；深层和少见设置仍保留英文。ROM、构建出的 `title.so`、存档等游戏数据保留在本机，不在安装包里。公开的 Gizlet 页面（尚未进入掌机商店）在 [gizlet.io/github.com/HanQ2333/pocket-native-gizlet](https://gizlet.io/github.com/HanQ2333/pocket-native-gizlet)。
 
 Gizlet 集成参考了提交 `662b75076cebcbc89ce2a69692c6822e8fbb6a76` 的 [gizlet/skill](https://github.com/gizlet/skill)，以及提交 `2aa028d433e6081083e9be1050f9df8d71a5d348` 的 [gizlet/gizlet](https://github.com/gizlet/gizlet)。上游原有的说明仍保留在 [UPSTREAM_README.md](UPSTREAM_README.md)。
 
@@ -42,7 +42,7 @@ Pocket Native 需要 3DS 重编译器、KMS/EGL 显示路径和掌机实体手�
 
 ## Gizlet 页面
 
-本应用通过 GitHub 关联路线拥有公开的 gizlet.io 页面：仓库为 `github.com/HanQ2333/pocket-native-gizlet`，最新 stable 标签为 `v0.7.5.3`。它尚未进入掌机商店；Gizlet API 当前报告 `visibility: published` 和 `visibility_reason: awaiting editorial approval`。[Gizlet 的 listing 文档](https://github.com/gizlet/gizlet/blob/main/docs/gizlet-toml.md#listing) 说明这是结合点赞和评论进行的编辑挑选，没有写明数值门槛或申请入口。
+本应用通过 GitHub 关联路线拥有公开的 gizlet.io 页面：仓库为 `github.com/HanQ2333/pocket-native-gizlet`，最新 stable 标签为 `v0.7.5.4`。它尚未进入掌机商店；Gizlet API 当前报告 `visibility: published` 和 `visibility_reason: awaiting editorial approval`。[Gizlet 的 listing 文档](https://github.com/gizlet/gizlet/blob/main/docs/gizlet-toml.md#listing) 说明这是结合点赞和评论进行的编辑挑选，没有写明数值门槛或申请入口。
 
 `.github/workflows/store-ci.yml` 负责构建安装包并把 `dist/*.gzl` 交给共享的 Store 工作流：推送到 `main` 生成开发版，推送 `v<version>` 生成稳定版。项目没有 `hosted` 字段，也不需要创建 hosted gizlet。
 
@@ -68,7 +68,7 @@ Pocket Native 需要 3DS 重编译器、KMS/EGL 显示路径和掌机实体手�
 ./scripts/dev.sh package
 ```
 
-安装包会写到 `dist/dev.local.pocket-native-0.7.5.3-aarch64-unknown-linux-gnu-lite.gzl`。`./scripts/dev.sh run` 会说明这是纯设备应用，在 Mac 上没有桌面窗口可运行。
+安装包会写到 `dist/dev.local.pocket-native-0.7.5.4-aarch64-unknown-linux-gnu-lite.gzl`。`./scripts/dev.sh run` 会说明这是纯设备应用，在 Mac 上没有桌面窗口可运行。
 
 只修改了 `gizlet/launch.c` 或打包文件时，可用 `SKIP_RUST_BUILD=1 ./scripts/dev.sh package` 复用已有 release 引擎二进制。正常打包仍会用 Cargo 重新编译上游源码。
 
@@ -102,6 +102,8 @@ python tools/bake_font.py assets/fonts/NotoSansSC.ttf assets/fonts/menu.font fro
 - 0.7.5.2 增加设置 → 存储 → ROM 存储位置。在 RG35XX Plus 上，这个选项通过链接把 1.2GB 的 `roms` 文件夹移到 TF1 用户空间上本应用的 `GIZLET_SHARED_DIR/roms`，让 4GB 系统数据分区的可用空间从 2.1GB 增加到 3.3GB。两款已安装游戏仍在游戏列表；Yokai Watch 能从移动后的 ROM 启动，强制重新编译 NSMB2 也能在 ROM 位于 TF1 时完成。`title.so`、存档和设置留在系统分区。交叉编译的 `rom_storage` 单元测试也在掌机上通过。
 - 移动在后台线程中运行：带百分比进度条的进度画面保持响应，完成后存储页会返回并显示成功提示。图片纹理编号现在跟随像素内容，因此切换标签页不会再让上一行的图标留在游戏上。
 - 0.7.5.3 修复了 ROM 文件夹在 TF1 时添加带更新的游戏：用 `std::fs::copy` 复制更新会触发 exFAT 的 chmod EPERM。现在只复制字节，再把更新改名到目标位置。使用重新构建的 `3dsrecomp` 从 CIA 重新添加 Yokai Watch 成功，两款游戏都已从完整的 TF1 ROM 恢复。
+
+- 0.7.5.4 在可计数的构建步骤显示百分比文字（例如 `正在编译 25% (3/12)`），与存储迁移界面一致。每台主机的 `aes_keys.txt` 永远不会打包：用户需要把自己的文件放到 ROM 文件夹，才能把加密 CIA 变成可编译的游戏。
 
 对 Gizlet OS，引擎的 KMS 初始化会尝试 `/dev/dri/card0`、`card1`、`card2`，选择第一个有可用 GBM 设备和 KMS 资源的节点。Gizlet 的 RG35XX 将 GPU 放在 `card0`、DSI 显示控制器放在 `card1`，所以必须扫描。这个应用还为自身的引擎启动请求稳定的 Mesa/Panfrost 栈（`GIZLET_GPU_DRIVER=mesa`）：实验性 G31 栈会拒绝引擎的某个 GLES 着色器。应用优先选择 Gizlet 的 `gizlet-vpad/` 手柄，因为在 Gizlet 沙箱中原始 H700 输入节点仅 root 可访问。
 

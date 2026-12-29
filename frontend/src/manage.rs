@@ -80,7 +80,9 @@ impl Progress {
     /// as the screen says it, and the part of the bar.
     fn said(&self) -> (String, f32) {
         if self.counted() && self.total > 0 {
-            return (format!("{} {} of {}", self.step, self.done, self.total), self.done as f32 / self.total as f32);
+            let part = self.done as f32 / self.total as f32;
+            let percent = (self.done.min(self.total) * 100 + self.total / 2) / self.total;
+            return (format!("{} {}% ({} of {})", self.step, percent, self.done, self.total), part);
         }
         (self.step.to_owned(), (self.total > 0) as u8 as f32)
     }
@@ -1447,8 +1449,9 @@ mod tests {
         assert_eq!(progress.said(), ("Recompiling".into(), 0.0));
         progress.take("compiled 3 of 12");
         assert_eq!(progress, Progress { step: "Compiling", done: 3, total: 12, error: None });
+        assert_eq!(progress.said(), ("Compiling 25% (3 of 12)".into(), 0.25));
         progress.take("shaders 312 of 1248");
-        assert_eq!(progress.said(), ("Building shaders 312 of 1248".into(), 0.25));
+        assert_eq!(progress.said(), ("Building shaders 25% (312 of 1248)".into(), 0.25));
         progress.take("== failed title.so, No space left on device (os error 28)");
         assert_eq!(reason(progress.error.as_deref().unwrap()), "Card full");
         assert_eq!(reason("no ROM at roms/0004000000AA0100.3ds"), "ROM missing");

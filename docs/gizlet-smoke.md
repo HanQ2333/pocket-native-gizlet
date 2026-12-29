@@ -16,7 +16,7 @@ on-device game build/play check.
 - Rust: 1.101.0, target `aarch64-unknown-linux-gnu`
 - Zig: 0.17.1
 - Source: Pocket Native commit `2799914381a9d576ce30abf5f305778b53e256cb`
-- Package: `dev.local.pocket-native-0.7.5.3-aarch64-unknown-linux-gnu-lite.gzl`
+- Package: `dev.local.pocket-native-0.7.5.4-aarch64-unknown-linux-gnu-lite.gzl`
 
 The rebuilt engine was stripped by Cargo and has `libc.so.6` and
 `libm.so.6` as its only DT_NEEDED libraries. It loads EGL/GLES, GBM and SDL2
@@ -189,6 +189,13 @@ The user then confirmed that NSMB2 starts and is playable on 0.1.5.
   `== copying its update` with the rebuilt `3dsrecomp`, then built
   `title.so` and wrote `built.txt` 0.7.5 for `00040000000CF400`. Both games
   were back in the Games list, with the ROMs still on TF1 and saves intact.
+
+- Build 0.7.5.4 adds the percentage to count-based build progress text
+  (`Compiling 25% (3 of 12)`), with the matching Chinese dynamic form.
+  `aes_keys.txt` stays out of the repository and .gzl: the owner-supplied
+  file is per-console and was placed only at `/media/tf2/roms/aes_keys.txt`
+  on this handheld. For Pocket Native the Boot9 `generatorConstant` line
+  was also copied as the `generator` alias its loader expects.
 
 ## Remaining manual checks
 

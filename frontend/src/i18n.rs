@@ -307,6 +307,17 @@ fn dynamic(source: &str) -> Option<String> {
                     }
                 }
             }
+            if let Some((percent, counts)) = rest.split_once("% (") {
+                if let Some(counts) = counts.strip_suffix(')') {
+                    if let Some((done, total)) = counts.split_once(" of ") {
+                        if percent.parse::<u32>().is_ok() && done.parse::<u32>().is_ok() && total.parse::<u32>().is_ok() {
+                            if let Some(chinese) = lookup(english) {
+                                return Some(format!("{chinese} {percent}% ({done}/{total})"));
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
     None
@@ -333,6 +344,7 @@ mod tests {
         assert_eq!(dynamic("3.2 GB free").as_deref(), Some("可用 3.2 GB"));
         assert_eq!(dynamic("Version 0.7.5  3.2 GB").as_deref(), Some("版本 0.7.5  3.2 GB"));
         assert_eq!(dynamic("Compiling 3 of 12").as_deref(), Some("正在编译 3/12"));
+        assert_eq!(dynamic("Compiling 25% (3 of 12)").as_deref(), Some("正在编译 25% (3/12)"));
     }
 
     #[test]
