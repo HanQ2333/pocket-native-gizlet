@@ -1269,13 +1269,15 @@ impl App {
     fn draw_storage(&self, canvas: &mut Canvas) {
         let width = PANEL.0 as f32;
         let last = self.last_run().and_then(|id| self.games.iter().find(|game| game.id == id)).map_or("No game played yet".to_owned(), |game| named(canvas, game).to_owned());
-        let keys = [self.rom_folder(), self.folders.root().to_owned()].iter().any(|place| place.join("aes_keys.txt").is_file());
+        let keys = [self.rom_folder(), self.folders.root().to_owned(), self.folders.engine().join("tools")]
+            .iter()
+            .any(|place| place.join("aes_keys.txt").is_file());
         let storage = if rom_storage::uses_shared(&self.folders) { "TF1 space" } else { "System" };
         let rows = [
             ("ROM folder", self.rom_folder().display().to_string(), "Where new games are looked for."),
             ("ROM storage", storage.to_owned(), "Where added games' ROM files are kept. TF1 space is this app's shared folder on the card."),
             ("Save report", last, "The last game's logs in report.txt, in the Pocket Native folder, for a bug report."),
-            ("Console keys", if keys { "Found" } else { "None" }.to_owned(), "Your console's aes_keys.txt in the ROM folder. Only encrypted games need it."),
+            ("Console keys", if keys { "Found" } else { "None" }.to_owned(), "AES keys for encrypted games. A public set is bundled; your own aes_keys.txt in the ROM folder takes priority."),
         ];
         for (index, (name, value, _)) in rows.iter().enumerate() {
             option(canvas, 56.0 + index as f32 * 36.0, [8.0, width - 8.0], index == self.on(), name, value, DIM);

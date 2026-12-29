@@ -13,7 +13,7 @@ This is an unofficial community Gizlet OS adaptation of
 upstream commit named in the release's `engine/SOURCE.txt`:
 `2799914381a9d576ce30abf5f305778b53e256cb`.
 
-**Current build: 0.7.5.4 — Simplified Chinese key-path UI, on-card game build,
+**Current build: 0.7.5.5 — Simplified Chinese key-path UI, on-card game build,
 game launch, and optional ROM storage on the TF1 user partition.** The
 launcher starts the upstream game manager, follows
 Pocket Native's `next` marker into a built game, and returns to the manager
@@ -93,7 +93,7 @@ an aarch64 Gizlet OS package only; there is no wasm32 build.
 
 The app has a public gizlet.io page through the GitHub-linked route, with the
 repository at `github.com/HanQ2333/pocket-native-gizlet` and the latest stable
-tag `v0.7.5.4`. It is not yet listed in the handheld Store; the Gizlet API
+tag `v0.7.5.5`. It is not yet listed in the handheld Store; the Gizlet API
 reports `visibility: published` and `visibility_reason: awaiting editorial
 approval`. [Gizlet's listing documentation](https://github.com/gizlet/gizlet/blob/main/docs/gizlet-toml.md#listing)
 describes listing as an editorial decision informed by likes and comments,
@@ -135,7 +135,7 @@ From the repository root:
 ```
 
 The package is written to
-`dist/dev.local.pocket-native-0.7.5.4-aarch64-unknown-linux-gnu-lite.gzl`.
+`dist/dev.local.pocket-native-0.7.5.5-aarch64-unknown-linux-gnu-lite.gzl`.
 `./scripts/dev.sh run` deliberately explains that this device-only app has no
 desktop window to run on the Mac.
 
@@ -229,9 +229,8 @@ normal build.
 
 - Build 0.7.5.4 shows percentage text in the counted build steps (for
   example `Compiling 25% (3 of 12)`), matching the Storage migration
-  screen. The per-console `aes_keys.txt` is never bundled: each user must
-  put their own copy in the ROM folder to turn an encrypted CIA into a
-  buildable game.
+  screen. A public AES key set is bundled for encrypted CIAs; a user's own
+  `aes_keys.txt` in the ROM folder takes priority.
 
 For Gizlet OS, the engine's KMS init tries `/dev/dri/card0`, `card1` and
 `card2` and keeps the first with a usable GBM device and KMS resources.

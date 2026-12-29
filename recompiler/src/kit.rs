@@ -392,7 +392,13 @@ pub fn beside_too(folders: &Folders, id: &str, own: &Path, say: &dyn Fn(String))
     }
     list.extend(more);
     let (engine, work) = (folders.engine(), folders.root().join(folders::WORK));
-    let keys = [own, folders.root()].map(|place| place.join("aes_keys.txt")).into_iter().find(|keys| keys.is_file());
+    let keys = [
+        own.join("aes_keys.txt"),
+        folders.root().join("aes_keys.txt"),
+        folders.engine().join("tools").join("aes_keys.txt"),
+    ]
+    .into_iter()
+    .find(|keys| keys.is_file());
     let kit = Kit { rom: &rom, out: folders.root(), kit: &engine, work: &work, precache: true, keys: keys.as_deref(), game_only: true, fetch: None, extras: Some(&list), on_card: true, moves: false };
     if let Err(error) = take(&kit, id, say).and_then(|update| update.map_or(Ok(()), |update| put_update(&update, &rom, say))) {
         say(format!("== its update is left out, {error}"));

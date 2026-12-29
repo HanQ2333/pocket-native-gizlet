@@ -104,6 +104,7 @@ fn lookup(source: &str) -> Option<&'static str> {
         "Keep" => "保留",
         "Save report" => "保存报告",
         "Console keys" => "控制台密钥",
+        "AES keys for encrypted games. A public set is bundled; your own aes_keys.txt in the ROM folder takes priority." => "用于加密游戏的 AES 密钥。应用自带公共密钥；ROM 文件夹里自己的 aes_keys.txt 优先。",
         "Found" => "已找到",
         "No game played yet" => "尚未运行过游戏",
         "Where new games are looked for." => "新游戏会从这里查找。",

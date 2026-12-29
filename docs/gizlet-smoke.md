@@ -16,7 +16,7 @@ on-device game build/play check.
 - Rust: 1.101.0, target `aarch64-unknown-linux-gnu`
 - Zig: 0.17.1
 - Source: Pocket Native commit `2799914381a9d576ce30abf5f305778b53e256cb`
-- Package: `dev.local.pocket-native-0.7.5.4-aarch64-unknown-linux-gnu-lite.gzl`
+- Package: `dev.local.pocket-native-0.7.5.5-aarch64-unknown-linux-gnu-lite.gzl`
 
 The rebuilt engine was stripped by Cargo and has `libc.so.6` and
 `libm.so.6` as its only DT_NEEDED libraries. It loads EGL/GLES, GBM and SDL2
@@ -192,9 +192,11 @@ The user then confirmed that NSMB2 starts and is playable on 0.1.5.
 
 - Build 0.7.5.4 adds the percentage to count-based build progress text
   (`Compiling 25% (3 of 12)`), with the matching Chinese dynamic form.
-  `aes_keys.txt` stays out of the repository and .gzl: the owner-supplied
-  file is per-console and was placed only at `/media/tf2/roms/aes_keys.txt`
-  on this handheld. For Pocket Native the Boot9 `generatorConstant` line
+- Build 0.7.5.5 bundles a public AES key set at
+  `vendor/pocket-native-0.7.5/tools/aes_keys.txt`, copied to
+  `engine/tools/aes_keys.txt` in the package. The recompiler and manager check
+  the user's own file next to the ROM and in the library root first, then
+  this bundled file. For Pocket Native the Boot9 `generatorConstant` line
   was also copied as the `generator` alias its loader expects.
 
 ## Remaining manual checks

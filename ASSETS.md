@@ -13,6 +13,9 @@
   DRM/KMS scanout capture of the user's currently running NSMB2 game,
   upscaled to 1024x768; those game files are not in the package. The
   captures also show the test game's icon/title.
+- `vendor/pocket-native-0.7.5/tools/aes_keys.txt`: a public AES key set
+  supplied by the project owner for encrypted CIAs. The recompiler checks
+  a user's own `aes_keys.txt` first, then this bundled file.
 - `gizlet/launch.c`, `scripts/dev.sh`, `scripts/gizlet-build.sh`,
   `scripts/package.sh`, `scripts/pack.py`, `scripts/verify.py`,
   `scripts/zig-cc`, and the Gizlet metadata in `gizlet.toml` and `store/`:
